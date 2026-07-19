@@ -146,7 +146,28 @@
     .pres-tricolore{justify-content:center}
     .pres-info p{margin-left:auto;margin-right:auto}
   }
-  @media (prefers-reduced-motion:reduce){.pres-medaillon{transition:none}}
+
+  /* ---------- Cartes bureau à médaillon (autres membres) ---------- */
+  .b-card-v{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px 22px;transition:transform .25s, box-shadow .25s}
+  .b-card-v:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .mini-scene{perspective:700px;padding:12px 4px 16px}
+  .mini-medaillon{position:relative;width:132px;aspect-ratio:1;border-radius:50%;transform-style:preserve-3d;transition:transform .18s ease-out;will-change:transform}
+  .mini-medaillon::before{content:"";position:absolute;inset:-5px;border-radius:50%;z-index:-1;
+    background:conic-gradient(from 210deg,var(--rouge),var(--jaune),var(--vert),var(--gold),var(--rouge))}
+  .mini-medaillon::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    box-shadow:inset 0 -12px 22px rgba(12,24,50,.45), inset 0 8px 16px rgba(255,255,255,.12)}
+  .mini-clip{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+    background:radial-gradient(circle at 32% 26%,#2C3E6B 0%,var(--navy) 58%,var(--navy-deep) 100%)}
+  .mini-clip img,.mini-pop{position:absolute;bottom:-1px;left:50%;height:112%;width:auto}
+  .mini-clip img{transform:translateX(-50%)}
+  .mini-pop{position:absolute;transform:translateX(-50%) translateZ(12px);clip-path:inset(-30% 0 52% 0);filter:drop-shadow(0 6px 12px rgba(12,24,50,.3))}
+  .mini-ombre{position:absolute;left:12%;right:12%;bottom:-18px;height:20px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(18,35,75,.26) 0%,transparent 68%)}
+  .mini-initiales{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--gold);letter-spacing:.04em}
+  .b-card-v .bn{font-size:16px;font-weight:700;color:var(--navy);margin-top:10px}
+  .b-card-v .br{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-top:5px}
+
+  @media (prefers-reduced-motion:reduce){.pres-medaillon,.mini-medaillon{transition:none}}
 
   /* ---------- Cartes valeurs / actions ---------- */
   .cards-5{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
@@ -400,26 +421,38 @@
       </div>
     </div>
     <div class="bureau">
-      <div class="b-card reveal">
-        <div class="avatar">DA</div>
-        <div>
-          <div class="bn">Diaby Alpha</div>
-          <div class="br">Vice-président</div>
+      <div class="b-card-v reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/vice-president.png" alt="" aria-hidden="true" width="675" height="800" loading="lazy"></div>
+            <img class="mini-pop" src="assets/vice-president.png" alt="Diaby Alpha, vice-président de l&rsquo;ASGB" width="675" height="800" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
         </div>
+        <div class="bn">Diaby Alpha</div>
+        <div class="br">Vice-président</div>
       </div>
-      <div class="b-card reveal">
-        <div class="avatar">KI</div>
-        <div>
-          <div class="bn">Kaba Ibrahim</div>
-          <div class="br">Trésorier</div>
+      <div class="b-card-v reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"></div>
+            <span class="mini-initiales" aria-hidden="true">KI</span>
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
         </div>
+        <div class="bn">Kaba Ibrahim</div>
+        <div class="br">Trésorier</div>
       </div>
-      <div class="b-card reveal">
-        <div class="avatar">BA</div>
-        <div>
-          <div class="bn">Brown Apolline</div>
-          <div class="br">Secrétaire</div>
+      <div class="b-card-v reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"></div>
+            <span class="mini-initiales" aria-hidden="true">BA</span>
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
         </div>
+        <div class="bn">Brown Apolline</div>
+        <div class="br">Secrétaire</div>
       </div>
     </div>
   </div>
@@ -815,21 +848,25 @@
     document.getElementById('formOk').classList.add('show');
   });
 
-  // Portrait 3D du président : le médaillon suit la souris (perspective)
+  // Médaillons 3D du bureau : les portraits suivent la souris (perspective)
   (function(){
-    var scene = document.getElementById('presScene');
-    var med = document.getElementById('presTilt');
-    if(!scene || !med) return;
     if(!window.matchMedia('(hover:hover)').matches) return;
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    scene.addEventListener('pointermove', function(e){
-      var r = scene.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width - .5;
-      var y = (e.clientY - r.top) / r.height - .5;
-      med.style.transform = 'rotateY(' + (x * 16).toFixed(2) + 'deg) rotateX(' + (-y * 14).toFixed(2) + 'deg)';
-    });
-    scene.addEventListener('pointerleave', function(){
-      med.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    function lier(scene, cible, ampY, ampX){
+      if(!scene || !cible) return;
+      scene.addEventListener('pointermove', function(e){
+        var r = scene.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - .5;
+        var y = (e.clientY - r.top) / r.height - .5;
+        cible.style.transform = 'rotateY(' + (x * ampY).toFixed(2) + 'deg) rotateX(' + (-y * ampX).toFixed(2) + 'deg)';
+      });
+      scene.addEventListener('pointerleave', function(){
+        cible.style.transform = 'rotateY(0deg) rotateX(0deg)';
+      });
+    }
+    lier(document.getElementById('presScene'), document.getElementById('presTilt'), 16, 14);
+    document.querySelectorAll('.mini-scene').forEach(function(sc){
+      lier(sc, sc.querySelector('.mini-medaillon'), 18, 16);
     });
   })();
 </script>
