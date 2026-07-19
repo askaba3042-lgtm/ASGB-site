@@ -116,6 +116,38 @@
   .b-card .bn{font-size:15.5px;font-weight:700;color:var(--navy);line-height:1.25}
   .b-card .br{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-top:4px}
 
+  /* ---------- Carte président (portrait 3D) ---------- */
+  .pres-card{display:flex;align-items:center;gap:40px;background:linear-gradient(120deg,#fff 0%,#FCF9F1 100%);border:1px solid var(--line);border-radius:var(--radius);padding:34px 38px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .pres-scene{flex:none;perspective:900px;padding:14px 6px 26px}
+  .pres-medaillon{position:relative;width:225px;aspect-ratio:1;border-radius:50%;transform-style:preserve-3d;transition:transform .18s ease-out;will-change:transform;
+    background:radial-gradient(circle at 32% 26%,#2C3E6B 0%,var(--navy) 58%,var(--navy-deep) 100%)}
+  .pres-medaillon::before{content:"";position:absolute;inset:-7px;border-radius:50%;z-index:-1;
+    background:conic-gradient(from 210deg,var(--rouge),var(--jaune),var(--vert),var(--gold),var(--rouge))}
+  .pres-medaillon::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    box-shadow:inset 0 -20px 36px rgba(12,24,50,.5), inset 0 12px 26px rgba(255,255,255,.14)}
+  .pres-photo-clip{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+    background:radial-gradient(circle at 32% 26%,#2C3E6B 0%,var(--navy) 58%,var(--navy-deep) 100%)}
+  .pres-photo-clip img,.pres-photo-pop{position:absolute;bottom:-2px;left:50%;height:112%;width:auto}
+  .pres-photo-clip img{transform:translateX(-50%)}
+  .pres-photo-pop{transform:translateX(-50%) translateZ(16px);clip-path:inset(-28% 0 52% 0);filter:drop-shadow(0 10px 18px rgba(12,24,50,.3))}
+  .pres-ombre{position:absolute;left:10%;right:10%;bottom:-30px;height:32px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(18,35,75,.3) 0%,transparent 68%)}
+  .pres-info .pres-nom{font-size:27px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
+  .pres-info .pres-role{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7A5E1C;background:var(--gold-soft);border:1px solid #E4D2A6;border-radius:999px;padding:6px 15px}
+  .pres-info p{margin-top:14px;color:var(--body);font-size:15.5px;max-width:520px}
+  .pres-tricolore{display:flex;gap:6px;margin-top:18px}
+  .pres-tricolore i{height:4px;border-radius:99px}
+  .pres-tricolore i:nth-child(1){width:36px;background:var(--rouge)}
+  .pres-tricolore i:nth-child(2){width:25px;background:var(--jaune)}
+  .pres-tricolore i:nth-child(3){width:16px;background:var(--vert)}
+  @media(max-width:720px){
+    .pres-card{flex-direction:column;text-align:center;gap:24px;padding:28px 20px}
+    .pres-info .pres-role{margin-left:auto;margin-right:auto}
+    .pres-tricolore{justify-content:center}
+    .pres-info p{margin-left:auto;margin-right:auto}
+  }
+  @media (prefers-reduced-motion:reduce){.pres-medaillon{transition:none}}
+
   /* ---------- Cartes valeurs / actions ---------- */
   .cards-5{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px;transition:transform .25s, box-shadow .25s, border-color .25s}
@@ -352,14 +384,22 @@
     <div class="bureau-head reveal">
       <h3>Le bureau de l&rsquo;association</h3>
     </div>
-    <div class="bureau">
-      <div class="b-card reveal">
-        <div class="avatar">KS</div>
-        <div>
-          <div class="bn">Keita Sekou</div>
-          <div class="br">Président</div>
+    <div class="pres-card reveal">
+      <div class="pres-scene" id="presScene">
+        <div class="pres-medaillon" id="presTilt">
+          <div class="pres-photo-clip"><img src="assets/president.png" alt="" aria-hidden="true" width="709" height="800" loading="lazy"></div>
+          <img class="pres-photo-pop" src="assets/president.png" alt="Keita Sekou, président de l&rsquo;ASGB" width="709" height="800" loading="lazy">
+          <span class="pres-ombre" aria-hidden="true"></span>
         </div>
       </div>
+      <div class="pres-info">
+        <div class="pres-nom">Keita Sekou</div>
+        <span class="pres-role">Président de l&rsquo;ASGB</span>
+        <p>À la tête du bureau, il porte la mission de l&rsquo;association : unir la communauté guinéenne de Besançon et faire vivre la solidarité, ici comme en Guinée.</p>
+        <div class="pres-tricolore" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="bureau">
       <div class="b-card reveal">
         <div class="avatar">DA</div>
         <div>
@@ -774,6 +814,24 @@
     ev.preventDefault();
     document.getElementById('formOk').classList.add('show');
   });
+
+  // Portrait 3D du président : le médaillon suit la souris (perspective)
+  (function(){
+    var scene = document.getElementById('presScene');
+    var med = document.getElementById('presTilt');
+    if(!scene || !med) return;
+    if(!window.matchMedia('(hover:hover)').matches) return;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    scene.addEventListener('pointermove', function(e){
+      var r = scene.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - .5;
+      var y = (e.clientY - r.top) / r.height - .5;
+      med.style.transform = 'rotateY(' + (x * 16).toFixed(2) + 'deg) rotateX(' + (-y * 14).toFixed(2) + 'deg)';
+    });
+    scene.addEventListener('pointerleave', function(){
+      med.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  })();
 </script>
 </body>
 </html>
