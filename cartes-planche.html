@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Planche des cartes de membre — ASGB</title>
+<style>
+  :root{
+    --navy:#12234B; --navy-deep:#0C1832; --navy-soft:#2C3E6B;
+    --gold:#C9A24B; --gold-soft:#F4EBD7; --gold-ink:#7A5E1C;
+    --rouge:#C31B2B; --jaune:#E9A825; --vert:#1F8A45;
+    --ink:#18213A; --body:#4A5670; --soft:#7A849B; --line:#E4E9F2;
+    --sans:'Helvetica Neue',Helvetica,'Segoe UI',Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--sans);background:#F5F7FB;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .outil{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px}
+  .outil h1{font-size:16px} .outil span{font-size:12px;color:#C7D0E4;font-weight:400;display:block}
+  .outil button{margin-left:auto;font:inherit;font-weight:700;background:var(--gold);color:var(--navy-deep);border:none;border-radius:9px;padding:10px 16px;cursor:pointer}
+  .planche{display:grid;gap:6mm;justify-content:center;padding:10mm}
+  .membre{display:flex;gap:8mm;break-inside:avoid;page-break-inside:avoid}
+  .carte{width:85.6mm;height:54mm;border-radius:3.2mm;position:relative;overflow:hidden;box-shadow:0 8px 22px rgba(18,35,75,.18)}
+  .recto{background:radial-gradient(circle at 18% 12%,#24366B 0%,var(--navy) 46%,var(--navy-deep) 100%);color:#fff}
+  .filigrane{position:absolute;right:-9mm;bottom:-11mm;width:42mm;opacity:.08;pointer-events:none}
+  .r-haut{display:flex;align-items:center;gap:2.6mm;padding:3.2mm 4mm 0}
+  .r-logo{width:7.4mm;height:7.4mm;background:#fff;border-radius:1.8mm;padding:.55mm;flex:none}
+  .r-titres b{display:block;font-size:3.6mm;letter-spacing:.02em}
+  .r-titres span{display:block;font-size:1.52mm;letter-spacing:.09em;text-transform:uppercase;color:#C7D0E4;margin-top:.5mm}
+  .r-type{margin-left:auto;text-align:right}
+  .r-type b{display:block;font-size:2.1mm;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+  .r-type i{display:block;font-style:normal;font-size:3.4mm;font-weight:800;color:#fff;margin-top:.6mm}
+  .r-corps{display:flex;align-items:center;gap:4.4mm;padding:2.6mm 4mm 0}
+  .r-medaillon{position:relative;width:20mm;height:20mm;border-radius:50%;flex:none}
+  .r-medaillon::before{content:"";position:absolute;inset:-.85mm;border-radius:50%;
+    background:conic-gradient(from 210deg,var(--rouge),var(--jaune),var(--vert),var(--gold),var(--rouge))}
+  .photo{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+    background:radial-gradient(circle at 32% 26%,#2C3E6B 0%,var(--navy) 58%,var(--navy-deep) 100%)}
+  .photo img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:106%;width:auto}
+  .photo .initiales{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:6.2mm;font-weight:800;color:var(--gold);letter-spacing:.04em}
+  .r-infos{min-width:0;flex:1}
+  .r-nom{font-size:4.1mm;font-weight:800;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-role{font-size:2.05mm;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:.8mm}
+  .r-lignes{margin-top:2.2mm;display:grid;gap:1.1mm}
+  .r-ligne{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;border-bottom:.22mm solid rgba(255,255,255,.14);padding-bottom:.9mm}
+  .r-ligne span{font-size:1.75mm;letter-spacing:.07em;text-transform:uppercase;color:#AEB9D4}
+  .r-ligne b{font-size:2.5mm;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .r-bande{position:absolute;left:0;right:0;bottom:0;height:1.7mm;display:flex}
+  .r-bande i{flex:1}
+  .r-bande i:nth-child(1){background:var(--rouge)}
+  .r-bande i:nth-child(2){background:var(--jaune)}
+  .r-bande i:nth-child(3){background:var(--vert)}
+  .verso{background:#fff;color:var(--ink);display:flex;flex-direction:column}
+  .v-bande{height:1.7mm;display:flex}
+  .v-bande i{flex:1}
+  .v-bande i:nth-child(1){background:var(--rouge)}
+  .v-bande i:nth-child(2){background:var(--jaune)}
+  .v-bande i:nth-child(3){background:var(--vert)}
+  .v-corps{flex:1;padding:3.4mm 4.6mm 0}
+  .v-asso b{font-size:2.5mm;color:var(--navy)}
+  .v-asso p{font-size:1.95mm;color:var(--body);line-height:1.55;margin-top:.9mm}
+  .v-note{font-size:1.8mm;color:var(--soft);line-height:1.5;margin-top:2.2mm;padding-top:1.8mm;border-top:.22mm solid var(--line)}
+  .v-sign{display:flex;gap:6mm;padding:0 4.6mm 2mm}
+  .v-sign div{flex:1;text-align:center;font-size:1.8mm;color:var(--body)}
+  .v-sign .trait{border-top:.26mm solid var(--ink);margin-top:7.5mm;padding-top:.8mm}
+  .v-pied{background:var(--gold-soft);color:var(--gold-ink);text-align:center;font-size:1.78mm;
+    letter-spacing:.22em;text-transform:uppercase;padding:1.25mm 0;font-weight:700}
+  @media print{
+    .outil{display:none}
+    body{background:#fff}
+    .planche{padding:0;gap:5.4mm}
+    .carte{box-shadow:none;outline:.2mm dashed #C9CFDB;outline-offset:1mm}
+    @page{size:A4;margin:12mm}
+  }
+</style>
+</head>
+<body>
+<div class="outil">
+  <h1>Planche des cartes de membre ASGB <span>35 cartes (recto + verso) — 4 par page A4, repères de découpe</span></h1>
+  <button onclick="window.print()">🖨 Imprimer / PDF</button>
+</div>
+<main class="planche">
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/president.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Keita Sekou</div>
+          <div class="r-role">Président</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-001</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/vice-president.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Diaby Alpha</div>
+          <div class="r-role">Vice-président</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-002</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/tresorier.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Kaba Ibrahim</div>
+          <div class="r-role">Trésorier</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-003</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><span class="initiales">BA</span></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Brown Apolline</div>
+          <div class="r-role">Secrétaire</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-004</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/bangoura-abdoulaye.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Bangoura Abdoulaye</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-005</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/bangoura-ibrahim.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Bangoura Ibrahim</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-006</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/barry-mouctard.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Barry Mouctard</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-007</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/camara-abdoulaye.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Camara Abdoulaye</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-008</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/camara-alia.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Camara Alia</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-009</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/camara-lamine.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Camara Lamine</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-010</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/camara-mohmed-a.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Camara Mohmed</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-011</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/camara-mohmed-b.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Camara Mohmed</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-012</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/cisse-moustapha.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Cissé Moustapha</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-013</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/conte-aboubacar.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Conte Aboubacar</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-014</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/conte-mohmed.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Conte Mohmed</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-015</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/diaby-bakaou.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Diaby Bakaou</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-016</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/diaby-demba.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Diaby Demba</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-017</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/diallo-ibrahim.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Diallo Ibrahim</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-018</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/diallo-sadio.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Diallo Sadio</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-019</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/diomande-ousmane.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Diomande Ousmane</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-020</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/dolley-alinani.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Dolley Alinani</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-021</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/gomou-alphonse.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Gomou Alphonse</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-022</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/kane-djibril.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Kane Djibril</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-023</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/keita-sekou-b.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Keita Sekou</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-024</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/kourouma-mamadi.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Kourouma Mamadi</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-025</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/oulare-sayon.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Oulare Sayon</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-026</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/sagno-theophile.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Sagno Theophile</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-027</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/soumah-cherif.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Soumah Chérif</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-028</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/soumah-ibrahim.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Soumah Ibrahim</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-029</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/sylla-aboubacar-kassory.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Sylla Aboubacar Kassory</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-030</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/sylla-albert.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Sylla Albert</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-031</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/sylla-alseny.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Sylla Alseny</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-032</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/sylla-minkael.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Sylla Minkael</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-033</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/sylla-mohmed.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Sylla Mohmed</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-034</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+  <div class="membre">
+    <section class="carte recto">
+      <img class="filigrane" src="assets/logo-mark.svg" alt="">
+      <div class="r-haut">
+        <img class="r-logo" src="assets/logo-mark.svg" alt="">
+        <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+        <div class="r-type"><b>Carte de membre</b><i>2026</i></div>
+      </div>
+      <div class="r-corps">
+        <div class="r-medaillon"><span class="photo"><img src="assets/membres/traore-lamine.png" alt=""></span></div>
+        <div class="r-infos">
+          <div class="r-nom">Traore Lamine</div>
+          <div class="r-role">Membre</div>
+          <div class="r-lignes">
+            <div class="r-ligne"><span>N° de membre</span><b>ASGB-2026-035</b></div>
+            <div class="r-ligne"><span>Validité</span><b>Année 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="r-bande"><i></i><i></i><i></i></div>
+    </section>
+    <section class="carte verso">
+      <div class="v-bande"><i></i><i></i><i></i></div>
+      <div class="v-corps">
+        <div class="v-asso">
+          <b>Alliance Solidarité des Guinéens de Besançon</b>
+          <p>Association loi 1901 — Récépissé n° W251011307<br>
+          48 E rue de Belfort, 25000 Besançon<br>
+          asgb-besancon · solidarité France–Guinée</p>
+        </div>
+        <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+      </div>
+      <div class="v-sign">
+        <div><div class="trait">Le Président</div></div>
+        <div><div class="trait">Le Titulaire</div></div>
+      </div>
+      <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
