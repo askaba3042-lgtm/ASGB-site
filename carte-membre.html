@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cartes de membre — ASGB</title>
+<style>
+  :root{
+    --navy:#12234B; --navy-deep:#0C1832; --navy-soft:#2C3E6B;
+    --gold:#C9A24B; --gold-soft:#F4EBD7; --gold-ink:#7A5E1C;
+    --rouge:#C31B2B; --jaune:#E9A825; --vert:#1F8A45;
+    --ink:#18213A; --body:#4A5670; --soft:#7A849B; --line:#E4E9F2;
+    --sans:'Helvetica Neue',Helvetica,'Segoe UI',Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--sans);background:#F5F7FB;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+  /* ---------- Outil (masqué à l'impression) ---------- */
+  .outil-tete{background:var(--navy);color:#fff;padding:16px 24px;display:flex;align-items:center;gap:14px}
+  .outil-tete img{width:36px;height:36px;background:#fff;border-radius:9px;padding:3px}
+  .outil-tete h1{font-size:17px}
+  .outil-tete span{display:block;font-size:11.5px;font-weight:400;color:#C7D0E4}
+  .barre{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px;background:#fff;border-bottom:1px solid var(--line)}
+  .barre label{font-size:13px;font-weight:600;color:var(--body);display:flex;align-items:center;gap:7px}
+  .barre select,.barre input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;min-height:40px}
+  .barre input{width:110px}
+  .barre button{font:inherit;font-weight:700;background:var(--navy);color:#fff;border:none;border-radius:9px;padding:10px 18px;min-height:40px;cursor:pointer}
+  .barre button:hover{background:var(--navy-soft)}
+  .astuce{font-size:12.5px;color:var(--soft);padding:0 24px 8px}
+
+  /* ---------- Cartes ---------- */
+  .scene{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;padding:34px 20px 60px}
+  .carte{width:85.6mm;height:54mm;border-radius:3.2mm;position:relative;overflow:hidden;
+    box-shadow:0 14px 40px rgba(18,35,75,.25);zoom:1.55}
+  @media(max-width:900px){.carte{zoom:1.1}}
+
+  /* ----- Recto ----- */
+  .recto{background:radial-gradient(circle at 18% 12%,#24366B 0%,var(--navy) 46%,var(--navy-deep) 100%);color:#fff}
+  .filigrane{position:absolute;right:-9mm;bottom:-11mm;width:42mm;opacity:.08;pointer-events:none}
+  .r-haut{display:flex;align-items:center;gap:2.6mm;padding:3.2mm 4mm 0}
+  .r-logo{width:7.4mm;height:7.4mm;background:#fff;border-radius:1.8mm;padding:.55mm;flex:none}
+  .r-titres b{display:block;font-size:3.6mm;letter-spacing:.02em}
+  .r-titres span{display:block;font-size:1.52mm;letter-spacing:.09em;text-transform:uppercase;color:#C7D0E4;margin-top:.5mm}
+  .r-type{margin-left:auto;text-align:right}
+  .r-type b{display:block;font-size:2.1mm;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+  .r-type i{display:block;font-style:normal;font-size:3.4mm;font-weight:800;color:#fff;margin-top:.6mm}
+  .r-corps{display:flex;align-items:center;gap:4.4mm;padding:2.6mm 4mm 0}
+  .r-medaillon{position:relative;width:20mm;height:20mm;border-radius:50%;flex:none}
+  .r-medaillon::before{content:"";position:absolute;inset:-.85mm;border-radius:50%;
+    background:conic-gradient(from 210deg,var(--rouge),var(--jaune),var(--vert),var(--gold),var(--rouge))}
+  .photo{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+    background:radial-gradient(circle at 32% 26%,#2C3E6B 0%,var(--navy) 58%,var(--navy-deep) 100%)}
+  .photo img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:106%;width:auto}
+  .photo .initiales{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:6.2mm;font-weight:800;color:var(--gold);letter-spacing:.04em}
+  .r-infos{min-width:0;flex:1}
+  .r-nom{font-size:4.1mm;font-weight:800;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-role{font-size:2.05mm;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:.8mm}
+  .r-lignes{margin-top:2.2mm;display:grid;gap:1.1mm}
+  .r-ligne{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;border-bottom:.22mm solid rgba(255,255,255,.14);padding-bottom:.9mm}
+  .r-ligne span{font-size:1.75mm;letter-spacing:.07em;text-transform:uppercase;color:#AEB9D4}
+  .r-ligne b{font-size:2.5mm;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .r-bande{position:absolute;left:0;right:0;bottom:0;height:1.7mm;display:flex}
+  .r-bande i{flex:1}
+  .r-bande i:nth-child(1){background:var(--rouge)}
+  .r-bande i:nth-child(2){background:var(--jaune)}
+  .r-bande i:nth-child(3){background:var(--vert)}
+
+  /* ----- Verso ----- */
+  .verso{background:#fff;color:var(--ink);display:flex;flex-direction:column}
+  .v-bande{height:1.7mm;display:flex}
+  .v-bande i{flex:1}
+  .v-bande i:nth-child(1){background:var(--rouge)}
+  .v-bande i:nth-child(2){background:var(--jaune)}
+  .v-bande i:nth-child(3){background:var(--vert)}
+  .v-corps{flex:1;padding:3.4mm 4.6mm 0}
+  .v-asso b{font-size:2.5mm;color:var(--navy)}
+  .v-asso p{font-size:1.95mm;color:var(--body);line-height:1.55;margin-top:.9mm}
+  .v-note{font-size:1.8mm;color:var(--soft);line-height:1.5;margin-top:2.2mm;padding-top:1.8mm;border-top:.22mm solid var(--line)}
+  .v-sign{display:flex;gap:6mm;padding:0 4.6mm 2mm}
+  .v-sign div{flex:1;text-align:center;font-size:1.8mm;color:var(--body)}
+  .v-sign .trait{border-top:.26mm solid var(--ink);margin-top:7.5mm;padding-top:.8mm}
+  .v-pied{background:var(--gold-soft);color:var(--gold-ink);text-align:center;font-size:1.78mm;
+    letter-spacing:.22em;text-transform:uppercase;padding:1.25mm 0;font-weight:700}
+
+  /* ---------- Impression : taille réelle ---------- */
+  @media print{
+    .outil-tete,.barre,.astuce{display:none}
+    body{background:#fff}
+    .scene{padding:0;gap:8mm}
+    .carte{zoom:1;box-shadow:none;outline:.2mm dashed #C9CFDB;outline-offset:1.2mm}
+    @page{size:A4;margin:14mm}
+  }
+</style>
+</head>
+<body>
+
+<header class="outil-tete">
+  <img src="assets/logo-mark.svg" alt="">
+  <h1>Cartes de membre ASGB <span>Choisissez un membre, ajustez si besoin, puis imprimez (recto et verso)</span></h1>
+</header>
+
+<div class="barre">
+  <label>Membre
+    <select id="choix"></select>
+  </label>
+  <label>Année <input id="annee" value="2026"></label>
+  <label>N° <input id="numero"></label>
+  <button onclick="window.print()">🖨 Imprimer / PDF</button>
+</div>
+<p class="astuce">Impression en taille réelle carte bancaire (85,6 × 54 mm) avec repères de découpe. Le numéro est proposé automatiquement et reste modifiable.</p>
+
+<main class="scene">
+  <!-- RECTO -->
+  <section class="carte recto" aria-label="Recto de la carte">
+    <img class="filigrane" src="assets/logo-mark.svg" alt="">
+    <div class="r-haut">
+      <img class="r-logo" src="assets/logo-mark.svg" alt="">
+      <div class="r-titres"><b>ASGB</b><span>Alliance Solidarité des Guinéens de Besançon</span></div>
+      <div class="r-type"><b>Carte de membre</b><i id="cAnnee">2026</i></div>
+    </div>
+    <div class="r-corps">
+      <div class="r-medaillon"><span class="photo" id="cPhoto"></span></div>
+      <div class="r-infos">
+        <div class="r-nom" id="cNom">—</div>
+        <div class="r-role" id="cRole">Membre</div>
+        <div class="r-lignes">
+          <div class="r-ligne"><span>N° de membre</span><b id="cNum">—</b></div>
+          <div class="r-ligne"><span>Validité</span><b id="cValid">Année 2026</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="r-bande"><i></i><i></i><i></i></div>
+  </section>
+
+  <!-- VERSO -->
+  <section class="carte verso" aria-label="Verso de la carte">
+    <div class="v-bande"><i></i><i></i><i></i></div>
+    <div class="v-corps">
+      <div class="v-asso">
+        <b>Alliance Solidarité des Guinéens de Besançon</b>
+        <p>Association loi 1901 — Récépissé n° W251011307<br>
+        48 E rue de Belfort, 25000 Besançon<br>
+        asgb-besancon · solidarité France–Guinée</p>
+      </div>
+      <p class="v-note">Cette carte est strictement personnelle. Elle atteste de l'adhésion de son titulaire à l'ASGB pour l'année indiquée au recto. En cas de perte, merci d'informer le bureau.</p>
+    </div>
+    <div class="v-sign">
+      <div><div class="trait">Le Président</div></div>
+      <div><div class="trait">Le Titulaire</div></div>
+    </div>
+    <div class="v-pied">Fraternité • Solidarité • Entraide</div>
+  </section>
+</main>
+
+<script>
+'use strict';
+// Bureau puis membres (ordre alphabétique) — mêmes photos détourées que le site.
+const PERSONNES = [
+  {nom:'Keita Sekou',            role:'Président',       photo:'assets/president.png'},
+  {nom:'Diaby Alpha',            role:'Vice-président',  photo:'assets/vice-president.png'},
+  {nom:'Kaba Ibrahim',           role:'Trésorier',       photo:'assets/tresorier.png'},
+  {nom:'Brown Apolline',         role:'Secrétaire',      photo:null, initiales:'BA'},
+  {nom:'Bangoura Abdoulaye'}, {nom:'Bangoura Ibrahim'}, {nom:'Barry Mouctard'},
+  {nom:'Camara Abdoulaye'}, {nom:'Camara Alia'}, {nom:'Camara Lamine'},
+  {nom:'Camara Mohmed', slug:'camara-mohmed-a'}, {nom:'Camara Mohmed (2)', slug:'camara-mohmed-b', affiche:'Camara Mohmed'},
+  {nom:'Cissé Moustapha'}, {nom:'Conte Aboubacar'}, {nom:'Conte Mohmed'},
+  {nom:'Diaby Bakaou'}, {nom:'Diaby Demba'}, {nom:'Diallo Ibrahim'}, {nom:'Diallo Sadio'},
+  {nom:'Diomande Ousmane'}, {nom:'Dolley Alinani'}, {nom:'Gomou Alphonse'},
+  {nom:'Kane Djibril'}, {nom:'Keita Sekou (membre)', slug:'keita-sekou-b', affiche:'Keita Sekou'},
+  {nom:'Kourouma Mamadi'}, {nom:'Oulare Sayon'}, {nom:'Sagno Theophile'},
+  {nom:'Soumah Chérif'}, {nom:'Soumah Ibrahim'}, {nom:'Sylla Aboubacar Kassory'},
+  {nom:'Sylla Albert'}, {nom:'Sylla Alseny'}, {nom:'Sylla Minkael'}, {nom:'Sylla Mohmed'},
+  {nom:'Traore Lamine'}
+];
+const slugDe = p => p.slug || p.nom.toLowerCase()
+  .normalize('NFD').replace(/[̀-ͯ]/g,'')
+  .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+const sel = document.getElementById('choix');
+PERSONNES.forEach((p,i)=>{
+  const o = document.createElement('option');
+  o.value = i;
+  o.textContent = (p.role? p.nom+' — '+p.role : p.nom);
+  sel.appendChild(o);
+});
+
+function maj(){
+  const i = +sel.value;
+  const p = PERSONNES[i];
+  const annee = document.getElementById('annee').value.trim() || '2026';
+  const nomAffiche = p.affiche || p.nom;
+  document.getElementById('cNom').textContent = nomAffiche;
+  document.getElementById('cRole').textContent = p.role || 'Membre';
+  document.getElementById('cAnnee').textContent = annee;
+  document.getElementById('cValid').textContent = 'Année ' + annee;
+  const num = 'ASGB-' + annee + '-' + String(i+1).padStart(3,'0');
+  const champNum = document.getElementById('numero');
+  if(!champNum.dataset.manuel) champNum.value = num;
+  document.getElementById('cNum').textContent = champNum.value;
+  const zone = document.getElementById('cPhoto');
+  if(p.photo === null){
+    zone.innerHTML = '<span class="initiales">' + (p.initiales||'') + '</span>';
+  } else {
+    const src = p.photo || ('assets/membres/' + slugDe(p) + '.png');
+    zone.innerHTML = '<img src="' + src + '" alt="">';
+  }
+}
+sel.addEventListener('change', ()=>{ delete document.getElementById('numero').dataset.manuel; maj(); });
+document.getElementById('annee').addEventListener('input', ()=>{ delete document.getElementById('numero').dataset.manuel; maj(); });
+document.getElementById('numero').addEventListener('input', e=>{ e.target.dataset.manuel = '1'; document.getElementById('cNum').textContent = e.target.value; });
+maj();
+</script>
+</body>
+</html>
