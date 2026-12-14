@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ASGB — Fiche d'adhésion &amp; Charte du joueur</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+<style>
+:root{
+  --navy:#12234B;--navy-deep:#0C1832;--ink:#18213A;--body:#4A5670;--soft:#7A849B;
+  --line:#E4E9F2;--bg-alt:#F5F7FB;--gold:#C9A24B;--gold-soft:#F4EBD7;--gold-ink:#7A5E1C;
+  --rouge:#C31B2B;--jaune:#E9A825;--vert:#1F8A45;
+  --sans:'Helvetica Neue',Helvetica,'Segoe UI',Arial,sans-serif;
+}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:var(--sans);color:var(--ink);background:#DDE2EC;font-size:9.6pt;line-height:1.4}
+.page{width:210mm;height:297mm;margin:8mm auto;background:#fff;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 6px 30px rgba(12,24,50,.18)}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none}}
+
+.tricolore{display:flex;height:2.2mm;flex:none}
+.tricolore i{flex:1}
+.tricolore i:nth-child(1){background:var(--rouge)}
+.tricolore i:nth-child(2){background:var(--jaune)}
+.tricolore i:nth-child(3){background:var(--vert)}
+
+header{display:flex;align-items:center;gap:6mm;padding:6mm 15mm 5mm;background:var(--navy);color:#fff;flex:none}
+header img{width:23mm;height:23mm;border-radius:50%;background:#fff;flex:none}
+header .org{font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#C9D2E6;font-weight:600}
+header h1{font-size:19pt;line-height:1.12;font-weight:800;letter-spacing:-.01em;margin:1.2mm 0 1.4mm}
+header h1 span{color:var(--gold)}
+header .sub{font-size:8.6pt;color:#C9D2E6}
+header .saison{margin-left:auto;text-align:right;flex:none;border-left:1px solid rgba(255,255,255,.22);padding-left:6mm}
+header .saison b{display:block;font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+header .saison span{display:block;font-size:10.5pt;font-weight:700;margin-top:1mm;white-space:nowrap}
+
+main{padding:5.5mm 15mm 0;flex:1;display:flex;flex-direction:column}
+h2{display:flex;align-items:center;gap:3mm;font-size:10.6pt;font-weight:800;color:var(--navy);
+  text-transform:uppercase;letter-spacing:.07em;margin-bottom:3mm}
+h2 .n{width:6.4mm;height:6.4mm;border-radius:50%;background:var(--navy);color:#fff;font-size:9pt;
+  display:flex;align-items:center;justify-content:center;flex:none;letter-spacing:0}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+section{margin-bottom:5mm}
+
+.fields{display:grid;grid-template-columns:1fr 1fr;column-gap:8mm;row-gap:4.6mm;padding-top:1mm}
+.f{display:flex;align-items:flex-end;gap:2mm;font-size:9.2pt;font-weight:600;color:var(--ink);white-space:nowrap}
+.f::after{content:"";flex:1;border-bottom:1px dotted #8D97AD;transform:translateY(-1mm)}
+.f.wide{grid-column:1 / -1}
+.f small{font-weight:400;color:var(--soft);font-size:8.2pt}
+
+.intro{font-size:9.4pt;color:var(--body);margin-bottom:3.2mm}
+.intro b{color:var(--ink)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm}
+.rule{border:1px solid var(--line);border-left:1.2mm solid var(--gold);border-radius:1.6mm;background:var(--bg-alt);
+  padding:3.2mm 4mm 3.4mm;display:flex;gap:3.2mm}
+.rule .num{font-size:20pt;font-weight:800;color:var(--gold);line-height:.95;flex:none;width:6mm}
+.rule h3{font-size:10pt;font-weight:800;color:var(--navy);margin-bottom:1mm}
+.rule p{font-size:8.9pt;color:var(--body);line-height:1.42}
+
+.engage{list-style:none;font-size:9.2pt;color:var(--body)}
+.engage li{position:relative;padding-left:5mm;margin-bottom:1.8mm}
+.engage li::before{content:"";position:absolute;left:0;top:1.25mm;width:2.6mm;height:2.6mm;border:1.2px solid var(--navy);border-radius:.5mm}
+.engage b{color:var(--ink)}
+.blank{display:inline-block;border-bottom:1px dotted #8D97AD;width:16mm;transform:translateY(-.4mm)}
+
+.sign{margin-top:auto;border-top:2px solid var(--navy);padding-top:4mm}
+.sign .place{font-size:9.6pt;font-weight:600;margin-bottom:3.4mm}
+.sign .boxes{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.box{border:1px solid #B9C2D6;border-radius:1.6mm;height:31mm;padding:2.6mm 3.4mm}
+.box b{display:block;font-size:9.2pt;color:var(--navy)}
+.box i{font-size:8pt;color:var(--soft)}
+
+footer{flex:none;margin-top:4.5mm;padding:3mm 15mm 3.4mm;background:var(--bg-alt);border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;font-size:7.6pt;color:var(--soft)}
+footer b{color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tricolore"><i></i><i></i><i></i></div>
+  <header>
+    <img src="assets/logo-mark.svg" alt="Logo ASGB">
+    <div>
+      <div class="org">Alliance Solidarité des Guinéens de Besançon</div>
+      <h1>Fiche d'adhésion &amp;<br><span>Charte du joueur</span></h1>
+      <div class="sub">À remplir et signer par chaque joueur, ancien ou nouveau, avant la validation de sa licence.</div>
+    </div>
+    <div class="saison"><b>Section Football</b><span>Départemental 4</span><span>Saison 20…… / 20……</span></div>
+  </header>
+
+  <main>
+    <section>
+      <h2><span class="n">1</span>Renseignements du joueur</h2>
+      <div class="fields">
+        <div class="f">Nom :</div>
+        <div class="f">Prénom :</div>
+        <div class="f">Date de naissance : <small>…… / …… / …………</small></div>
+        <div class="f">Téléphone (WhatsApp) :</div>
+        <div class="f">Poste(s) préféré(s) :</div>
+        <div class="f">Club précédent <small>(si muté)</small> :</div>
+        <div class="f wide">Adresse :</div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">2</span>Charte d'engagement — Les 4 règles d'or du club</h2>
+      <p class="intro">En signant cette fiche pour rejoindre l'<b>ASGB</b> en championnat <b>Départemental 4</b>, je m'engage à respecter <b>sans exception</b> les règles suivantes :</p>
+      <div class="rules">
+        <div class="rule"><div class="num">1</div><div>
+          <h3>Assiduité</h3>
+          <p>Être présent aux entraînements hebdomadaires et prévenir le coach au moins 24&nbsp;h à l'avance en cas d'absence ou d'empêchement.</p>
+        </div></div>
+        <div class="rule"><div class="num">2</div><div>
+          <h3>Discipline</h3>
+          <p>Respecter les horaires de convocation, les choix tactiques du coach, les décisions des arbitres et le matériel mis à disposition par le club.</p>
+        </div></div>
+        <div class="rule"><div class="num">3</div><div>
+          <h3>Fair-play et image</h3>
+          <p>Adopter un comportement exemplaire sur et en dehors du terrain. Aucun écart de langage ou geste d'humeur ne sera toléré : chaque joueur représente l'honneur de l'Alliance et de notre communauté.</p>
+        </div></div>
+        <div class="rule"><div class="num">4</div><div>
+          <h3>Esprit d'équipe et solidarité</h3>
+          <p>Encourager ses coéquipiers, accepter la concurrence saine et participer à la vie du groupe (covoiturage pour les déplacements, installation et rangement du matériel).</p>
+        </div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">3</span>Engagement administratif et financier</h2>
+      <ul class="engage">
+        <li>Je m'engage à fournir un <b>dossier complet</b> : pièce d'identité, photo d'identité, questionnaire de santé ou certificat médical.</li>
+        <li>Je m'engage à régler ma <b>cotisation annuelle de 140&nbsp;€</b> avant le début du championnat.</li>
+      </ul>
+    </section>
+
+    <div class="sign">
+      <div class="place">Fait à Besançon, le …… / …… / 20……</div>
+      <div class="boxes">
+        <div class="box"><b>Signature du joueur</b><i>précédée de la mention « Lu et approuvé »</i></div>
+        <div class="box"><b>Visa du club</b><i>nom, qualité et signature du responsable</i></div>
+      </div>
+    </div>
+  </main>
+
+  <footer><span><b>ASGB</b> — Alliance Solidarité des Guinéens de Besançon · Association loi 1901</span><span>Section Football · Charte du joueur</span></footer>
+</div>
+</body>
+</html>
