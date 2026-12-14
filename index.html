@@ -167,6 +167,16 @@
   .b-card-v .bn{font-size:16px;font-weight:700;color:var(--navy);margin-top:10px}
   .b-card-v .br{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-top:5px}
 
+  /* ---------- Membres de l'association : médaillons compacts ---------- */
+  .membres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}
+  .m-card{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 10px 14px;transition:transform .25s, box-shadow .25s}
+  .m-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .m-card .mini-scene{padding:8px 2px 12px}
+  .m-card .mini-medaillon{width:96px}
+  .m-card .mini-medaillon::before{inset:-4px}
+  .m-card .mini-ombre{bottom:-13px;height:14px}
+  .m-card .bn{font-size:13.5px;font-weight:700;color:var(--navy);margin-top:4px;line-height:1.3}
+
   @media (prefers-reduced-motion:reduce){.pres-medaillon,.mini-medaillon{transition:none}}
 
   /* ---------- Cartes valeurs / actions ---------- */
@@ -435,8 +445,8 @@
       <div class="b-card-v reveal">
         <div class="mini-scene">
           <div class="mini-medaillon">
-            <div class="mini-clip"></div>
-            <span class="mini-initiales" aria-hidden="true">KI</span>
+            <div class="mini-clip"><img src="assets/tresorier.png" alt="" aria-hidden="true" width="800" height="780" loading="lazy"></div>
+            <img class="mini-pop" src="assets/tresorier.png" alt="Kaba Ibrahim, trésorier de l&rsquo;ASGB" width="800" height="780" loading="lazy">
             <span class="mini-ombre" aria-hidden="true"></span>
           </div>
         </div>
@@ -453,6 +463,322 @@
         </div>
         <div class="bn">Brown Apolline</div>
         <div class="br">Secrétaire</div>
+      </div>
+    </div>
+
+    <div class="bureau-head reveal">
+      <h3>Les membres de l&rsquo;association</h3>
+    </div>
+    <div class="membres-grid">
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/bangoura-abdoulaye.png" alt="" aria-hidden="true" width="320" height="289" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/bangoura-abdoulaye.png" alt="Bangoura Abdoulaye, membre de l&rsquo;ASGB" width="320" height="289" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Bangoura Abdoulaye</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/bangoura-ibrahim.png" alt="" aria-hidden="true" width="320" height="292" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/bangoura-ibrahim.png" alt="Bangoura Ibrahim, membre de l&rsquo;ASGB" width="320" height="292" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Bangoura Ibrahim</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/barry-mouctard.png" alt="" aria-hidden="true" width="280" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/barry-mouctard.png" alt="Barry Mouctard, membre de l&rsquo;ASGB" width="280" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Barry Mouctard</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/camara-abdoulaye.png" alt="" aria-hidden="true" width="320" height="315" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/camara-abdoulaye.png" alt="Camara Abdoulaye, membre de l&rsquo;ASGB" width="320" height="315" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Camara Abdoulaye</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/camara-alia.png" alt="" aria-hidden="true" width="300" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/camara-alia.png" alt="Camara Alia, membre de l&rsquo;ASGB" width="300" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Camara Alia</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/camara-lamine.png" alt="" aria-hidden="true" width="303" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/camara-lamine.png" alt="Camara Lamine, membre de l&rsquo;ASGB" width="303" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Camara Lamine</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/camara-mohmed-a.png" alt="" aria-hidden="true" width="300" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/camara-mohmed-a.png" alt="Camara Mohmed, membre de l&rsquo;ASGB" width="300" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Camara Mohmed</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/camara-mohmed-b.png" alt="" aria-hidden="true" width="320" height="316" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/camara-mohmed-b.png" alt="Camara Mohmed, membre de l&rsquo;ASGB" width="320" height="316" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Camara Mohmed</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/cisse-moustapha.png" alt="" aria-hidden="true" width="320" height="316" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/cisse-moustapha.png" alt="Cissé Moustapha, membre de l&rsquo;ASGB" width="320" height="316" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Cissé Moustapha</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/conte-aboubacar.png" alt="" aria-hidden="true" width="280" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/conte-aboubacar.png" alt="Conte Aboubacar, membre de l&rsquo;ASGB" width="280" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Conte Aboubacar</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/conte-mohmed.png" alt="" aria-hidden="true" width="307" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/conte-mohmed.png" alt="Conte Mohmed, membre de l&rsquo;ASGB" width="307" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Conte Mohmed</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/diaby-bakaou.png" alt="" aria-hidden="true" width="301" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/diaby-bakaou.png" alt="Diaby Bakaou, membre de l&rsquo;ASGB" width="301" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Diaby Bakaou</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/diaby-demba.png" alt="" aria-hidden="true" width="306" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/diaby-demba.png" alt="Diaby Demba, membre de l&rsquo;ASGB" width="306" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Diaby Demba</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/diallo-ibrahim.png" alt="" aria-hidden="true" width="271" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/diallo-ibrahim.png" alt="Diallo Ibrahim, membre de l&rsquo;ASGB" width="271" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Diallo Ibrahim</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/diallo-sadio.png" alt="" aria-hidden="true" width="293" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/diallo-sadio.png" alt="Diallo Sadio, membre de l&rsquo;ASGB" width="293" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Diallo Sadio</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/diomande-ousmane.png" alt="" aria-hidden="true" width="312" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/diomande-ousmane.png" alt="Diomande Ousmane, membre de l&rsquo;ASGB" width="312" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Diomande Ousmane</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/dolley-alinani.png" alt="" aria-hidden="true" width="320" height="302" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/dolley-alinani.png" alt="Dolley Alinani, membre de l&rsquo;ASGB" width="320" height="302" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Dolley Alinani</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/gomou-alphonse.png" alt="" aria-hidden="true" width="320" height="318" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/gomou-alphonse.png" alt="Gomou Alphonse, membre de l&rsquo;ASGB" width="320" height="318" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Gomou Alphonse</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/kane-djibril.png" alt="" aria-hidden="true" width="301" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/kane-djibril.png" alt="Kane Djibril, membre de l&rsquo;ASGB" width="301" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Kane Djibril</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/keita-sekou-b.png" alt="" aria-hidden="true" width="304" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/keita-sekou-b.png" alt="Keita Sekou, membre de l&rsquo;ASGB" width="304" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Keita Sekou</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/kourouma-mamadi.png" alt="" aria-hidden="true" width="284" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/kourouma-mamadi.png" alt="Kourouma Mamadi, membre de l&rsquo;ASGB" width="284" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Kourouma Mamadi</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/oulare-sayon.png" alt="" aria-hidden="true" width="300" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/oulare-sayon.png" alt="Oulare Sayon, membre de l&rsquo;ASGB" width="300" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Oulare Sayon</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/sagno-theophile.png" alt="" aria-hidden="true" width="309" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/sagno-theophile.png" alt="Sagno Theophile, membre de l&rsquo;ASGB" width="309" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Sagno Theophile</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/soumah-cherif.png" alt="" aria-hidden="true" width="311" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/soumah-cherif.png" alt="Soumah Chérif, membre de l&rsquo;ASGB" width="311" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Soumah Chérif</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/soumah-ibrahim.png" alt="" aria-hidden="true" width="271" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/soumah-ibrahim.png" alt="Soumah Ibrahim, membre de l&rsquo;ASGB" width="271" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Soumah Ibrahim</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/sylla-aboubacar-kassory.png" alt="" aria-hidden="true" width="320" height="307" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/sylla-aboubacar-kassory.png" alt="Sylla Aboubacar Kassory, membre de l&rsquo;ASGB" width="320" height="307" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Sylla Aboubacar Kassory</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/sylla-albert.png" alt="" aria-hidden="true" width="301" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/sylla-albert.png" alt="Sylla Albert, membre de l&rsquo;ASGB" width="301" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Sylla Albert</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/sylla-alseny.png" alt="" aria-hidden="true" width="314" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/sylla-alseny.png" alt="Sylla Alseny, membre de l&rsquo;ASGB" width="314" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Sylla Alseny</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/sylla-minkael.png" alt="" aria-hidden="true" width="271" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/sylla-minkael.png" alt="Sylla Minkael, membre de l&rsquo;ASGB" width="271" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Sylla Minkael</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/sylla-mohmed.png" alt="" aria-hidden="true" width="314" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/sylla-mohmed.png" alt="Sylla Mohmed, membre de l&rsquo;ASGB" width="314" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Sylla Mohmed</div>
+      </div>
+      <div class="m-card reveal">
+        <div class="mini-scene">
+          <div class="mini-medaillon">
+            <div class="mini-clip"><img src="assets/membres/traore-lamine.png" alt="" aria-hidden="true" width="303" height="320" loading="lazy"></div>
+            <img class="mini-pop" src="assets/membres/traore-lamine.png" alt="Traore Lamine, membre de l&rsquo;ASGB" width="303" height="320" loading="lazy">
+            <span class="mini-ombre" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="bn">Traore Lamine</div>
       </div>
     </div>
   </div>
