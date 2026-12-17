@@ -127,7 +127,6 @@
         <div class="r-role" id="cRole">Membre</div>
         <div class="r-lignes">
           <div class="r-ligne"><span>N° de membre</span><b id="cNum">—</b></div>
-          <div class="r-ligne"><span>Validité</span><b id="cValid">Année 2026</b></div>
         </div>
       </div>
     </div>
@@ -194,7 +193,6 @@ function maj(){
   document.getElementById('cNom').textContent = nomAffiche;
   document.getElementById('cRole').textContent = p.role || 'Membre';
   document.getElementById('cAnnee').textContent = annee;
-  document.getElementById('cValid').textContent = 'Année ' + annee;
   const num = 'ASGB-' + annee + '-' + String(i+1).padStart(3,'0');
   const champNum = document.getElementById('numero');
   if(!champNum.dataset.manuel) champNum.value = num;
