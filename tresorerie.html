@@ -1025,7 +1025,7 @@ function rangeAnnees(){
   const vu = y => { if(isFinite(y) && y >= 2000 && y <= 2100){ if(y < min) min = y; if(y > max) max = y; } };
   for(const p of db.paiements) vu(p.annee);
   for(const o of db.operations) if(o.date) vu(+o.date.slice(0,4));
-  min = Math.min(min, 2023);
+  min = Math.min(min, 2026);
   const out=[]; for(let y = Math.min(max+1, 2100); y >= min; y--) out.push(y);
   return out;
 }
