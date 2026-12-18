@@ -531,7 +531,7 @@ function fluxAvant(iso){ // solde à la veille de `iso` (YYYY-MM-DD)
 }
 
 const membresTries = () => [...db.membres].sort((a,b)=> norm(a.nom+a.prenom).localeCompare(norm(b.nom+b.prenom)));
-const nomComplet = m => (m.prenom? m.prenom+' ' : '') + m.nom;
+const nomComplet = m => m.nom + (m.prenom? ' '+m.prenom : ''); // Nom Prénom : l'ordre alphabétique par nom reste lisible
 
 /* ---------- Rendu ---------- */
 const TABS = [
