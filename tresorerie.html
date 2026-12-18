@@ -545,6 +545,45 @@ function fluxAvant(iso){ // solde à la veille de `iso` (YYYY-MM-DD)
 const membresTries = () => [...db.membres].sort((a,b)=> norm(a.nom+a.prenom).localeCompare(norm(b.nom+b.prenom)));
 const nomComplet = m => m.nom + (m.prenom? ' '+m.prenom : ''); // Nom Prénom : l'ordre alphabétique par nom reste lisible
 const initialesDe = m => (((m.nom||' ')[0]||'') + ((m.prenom||' ')[0]||'')).toUpperCase().trim() || '?';
+function chargerScript(src){ return new Promise((res, rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('chargement script')); document.head.appendChild(s); }); }
+async function photoVersDataUrl(fichier){
+  // Convertit n'importe quelle photo (y compris HEIC/HEIF d'iPhone) en petite image JPEG intégrée.
+  const lireImage = blob => new Promise((res, rej)=>{
+    const img = new Image();
+    img.onload = ()=> res(img);
+    img.onerror = ()=>{ URL.revokeObjectURL(img.src); rej(new Error('decodage')); };
+    img.src = URL.createObjectURL(blob);
+  });
+  const decoderHeic = async ()=>{ // libheif récent : gère aussi les photos iPhone HDR
+    if(!window._moduleHeif){
+      if(typeof window.libheif !== 'function') await chargerScript('https://cdn.jsdelivr.net/npm/libheif-js@1.19.8/libheif-wasm/libheif-bundle.js');
+      window._moduleHeif = await window.libheif();
+    }
+    const images = new window._moduleHeif.HeifDecoder().decode(new Uint8Array(await fichier.arrayBuffer()));
+    if(!images || !images.length) throw new Error('fichier HEIC vide');
+    const im = images[0];
+    const c = document.createElement('canvas');
+    c.width = im.get_width(); c.height = im.get_height();
+    const ctx = c.getContext('2d');
+    const idata = ctx.createImageData(c.width, c.height);
+    const ok = await new Promise(res => im.display(idata, r => res(!!r)));
+    images.forEach(i => i.free && i.free());
+    if(!ok) throw new Error('décodage HEIC impossible');
+    ctx.putImageData(idata, 0, 0);
+    return c;
+  };
+  const enHeic = /image\/hei[cf]/i.test(fichier.type) || /\.hei[cf]$/i.test(fichier.name || '');
+  let source = null;
+  if(!enHeic){ try { source = await lireImage(fichier); } catch(e){ source = null; } }
+  if(!source) source = await decoderHeic(); // HEIC déclaré, ou format que le navigateur ne lit pas
+  const c = document.createElement('canvas');
+  const s = Math.min(1, 480 / Math.max(source.width, source.height));
+  c.width = Math.max(1, Math.round(source.width * s));
+  c.height = Math.max(1, Math.round(source.height * s));
+  c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+  if(source.src) URL.revokeObjectURL(source.src);
+  return c.toDataURL('image/jpeg', 0.82);
+}
 function avatarHtml(m, classe){
   const init = esc(initialesDe(m));
   if(m.photo) return `<span class="av ${classe||''}"><img src="${esc(m.photo)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${init}'"></span>`;
@@ -1285,22 +1324,21 @@ function memberModal(id){
       };
       bd.querySelector('#mPhotoBtn').addEventListener('click', ()=> bd.querySelector('#mPhotoFichier').click());
       bd.querySelector('#mPhotoRetirer').addEventListener('click', ()=>{ photoChoisie = null; majApercu(); });
-      bd.querySelector('#mPhotoFichier').addEventListener('change', ev=>{
-        const f = ev.target.files[0]; if(!f) return;
-        const img = new Image();
-        img.onload = ()=>{
-          const c = document.createElement('canvas');
-          const s = Math.min(1, 480 / Math.max(img.width, img.height));
-          c.width = Math.max(1, Math.round(img.width * s));
-          c.height = Math.max(1, Math.round(img.height * s));
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          photoChoisie = c.toDataURL('image/jpeg', 0.82);
-          URL.revokeObjectURL(img.src);
+      bd.querySelector('#mPhotoFichier').addEventListener('change', async ev=>{
+        const f = ev.target.files[0]; ev.target.value = '';
+        if(!f) return;
+        const btn = bd.querySelector('#mPhotoBtn');
+        const texteBtn = btn.innerHTML;
+        btn.disabled = true; btn.innerHTML = 'Préparation de la photo…';
+        try {
+          photoChoisie = await photoVersDataUrl(f);  // gère aussi les photos iPhone (HEIC)
           majApercu();
-        };
-        img.onerror = ()=>{ toast('Image illisible — essayez une autre photo.'); URL.revokeObjectURL(img.src); };
-        img.src = URL.createObjectURL(f);
-        ev.target.value = '';
+        } catch(e){
+          toast(navigator.onLine
+            ? 'Photo impossible à lire — essayez un fichier JPG ou PNG.'
+            : 'Photo iPhone (HEIC) : la conversion a besoin d\u2019internet. Reconnectez-vous, ou choisissez un JPG/PNG.');
+        }
+        btn.disabled = false; btn.innerHTML = texteBtn;
       });
       bd.querySelector('#fMember').addEventListener('submit', e=>{
         e.preventDefault();
