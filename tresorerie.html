@@ -1569,8 +1569,30 @@ function syncStart(){
 window.addEventListener('online', () => { if(syncActif()) syncPushSoon(); });
 
 const REGLES_FIREBASE = code => JSON.stringify({rules:{asgb:{[code]:{'.read':true,'.write':true}}}}, null, 2);
+const URL_OUTIL = 'https://askaba3042-lgtm.github.io/ASGB-site/tresorerie.html';
+function lienInvitation(){
+  const brut = sync.cfg.url + '|' + sync.cfg.code;
+  const b64 = btoa(brut).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return URL_OUTIL + '#sync=' + b64;
+}
+function rejoindreParLien(){
+  // Ouverture via un lien d'invitation (#sync=…) : la synchronisation se configure toute seule.
+  const m = location.hash.match(/#sync=([A-Za-z0-9\-_]+)/);
+  if(!m) return;
+  history.replaceState(null, '', location.pathname + location.search); // le secret ne reste pas dans la barre d'adresse
+  try {
+    const brut = atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));
+    const sep = brut.lastIndexOf('|');
+    const url = brut.slice(0, sep), code = brut.slice(sep + 1);
+    if(!/^https?:\/\/[\w.:/-]+$/.test(url) || code.length < 12 || /[^\w-]/.test(code)) return;
+    if(sync.cfg && sync.cfg.actif && sync.cfg.url === url && sync.cfg.code === code) return; // déjà relié
+    sync.cfg = { url, code, actif: true };
+    syncSaveCfg();
+    toast('Synchronisation activée par le lien d\u2019invitation — les données partagées arrivent\u2026');
+  } catch(e){}
+}
 function texteInvitation(){
-  return `Trésorerie ASGB — accès partagé\n\n1) Ouvre l'outil de trésorerie (fichier tresorerie.html ou lien fourni)\n2) Onglet « Sauvegarde » → carte « Travailler à plusieurs »\n3) Adresse de la base : ${sync.cfg.url}\n4) Code d'équipe : ${sync.cfg.code}\n5) Clique sur « Activer la synchronisation »\n\nEnsuite, toute modification faite par l'un apparaît automatiquement chez l'autre. Garde le code d'équipe confidentiel.`;
+  return `Trésorerie ASGB — accès partagé\n\n👉 Ouvre simplement ce lien, tout se configure automatiquement :\n${lienInvitation()}\n\nToute saisie faite par l'un apparaît ensuite chez l'autre, automatiquement.\nGarde ce lien confidentiel : il donne accès aux données de l'association.\n\n(Configuration manuelle en secours : ouvre ${URL_OUTIL}, onglet « Sauvegarde » → « Travailler à plusieurs », adresse de la base : ${sync.cfg.url} — code d'équipe : ${sync.cfg.code}, puis « Activer la synchronisation ».)`;
 }
 function syncGuideModal(){
   let code = (document.getElementById('syncCode') || {}).value || (sync.cfg && sync.cfg.code) || '';
@@ -1737,6 +1759,7 @@ if(autoCrees.length){
 } else {
   render();
 }
+rejoindreParLien(); // lien d'invitation #sync=… : configuration automatique sur ce nouvel appareil
 syncStart(); // reprend la synchronisation partagée si elle a été activée sur cet appareil
 </script>
 </body>
