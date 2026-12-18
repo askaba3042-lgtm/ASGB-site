@@ -158,6 +158,13 @@
   .cell.due:hover{border-color:var(--vert);color:var(--vert);border-style:solid}
   .cell-na{color:var(--soft);opacity:.55}
   .cot-name .sub{display:block;font-size:11.5px;color:var(--soft)}
+  /* ---------- Avatars des membres ---------- */
+  .av{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+    background:radial-gradient(circle at 32% 26%,#2C3E6B 0%,var(--navy) 58%,var(--navy-deep) 100%);color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.03em;border:1.5px solid var(--gold)}
+  .av img{width:100%;height:100%;object-fit:cover;object-position:50% 10%;display:block}
+  .av-nom{display:flex;align-items:center;gap:10px;text-align:left}
+  .av-grande{width:72px;height:72px;font-size:22px}
+  .photo-choix{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .th-all{display:flex;align-items:center;justify-content:center;margin:3px auto 0;width:28px;height:22px;border-radius:6px;border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok-ink)}
   .th-all:hover{border-color:var(--vert)}
   .th-all svg{width:12px;height:12px}
@@ -356,7 +363,8 @@ function normaliser(d){
     statut: m.statut === 'inactif' ? 'inactif' : 'actif',
     cotisation: num(m.cotisation), note: String(m.note || ''),
     prelevement: !!m.prelevement,
-    autoDepuis: MOIS_RE.test(m.autoDepuis || '') ? m.autoDepuis : null
+    autoDepuis: MOIS_RE.test(m.autoDepuis || '') ? m.autoDepuis : null,
+    photo: (typeof m.photo === 'string' && m.photo.length <= 200000 && (m.photo.startsWith('assets/') || m.photo.startsWith('data:image/'))) ? m.photo : null
   }));
   const idsMembres = new Set(d.membres.map(m => m.id));
   d.paiements = (Array.isArray(d.paiements) ? d.paiements : [])
@@ -536,6 +544,70 @@ function fluxAvant(iso){ // solde à la veille de `iso` (YYYY-MM-DD)
 
 const membresTries = () => [...db.membres].sort((a,b)=> norm(a.nom+a.prenom).localeCompare(norm(b.nom+b.prenom)));
 const nomComplet = m => m.nom + (m.prenom? ' '+m.prenom : ''); // Nom Prénom : l'ordre alphabétique par nom reste lisible
+const initialesDe = m => (((m.nom||' ')[0]||'') + ((m.prenom||' ')[0]||'')).toUpperCase().trim() || '?';
+function avatarHtml(m, classe){
+  const init = esc(initialesDe(m));
+  if(m.photo) return `<span class="av ${classe||''}"><img src="${esc(m.photo)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${init}'"></span>`;
+  return `<span class="av ${classe||''}">${init}</span>`;
+}
+
+/* ---------- Membres connus de l'ASGB (préremplissage au choix) ---------- */
+const MEMBRES_ASGB = [
+  ['Keita','Sekou','assets/president.png','Président'],
+  ['Diaby','Alpha','assets/vice-president.png','Vice-président'],
+  ['Kaba','Ibrahim','assets/tresorier.png','Trésorier'],
+  ['Brown','Apolline',null,'Secrétaire'],
+  ['Bangoura','Abdoulaye','assets/membres/bangoura-abdoulaye.png',''],
+  ['Bangoura','Ibrahim','assets/membres/bangoura-ibrahim.png',''],
+  ['Barry','Mouctard','assets/membres/barry-mouctard.png',''],
+  ['Camara','Abdoulaye','assets/membres/camara-abdoulaye.png',''],
+  ['Camara','Alia','assets/membres/camara-alia.png',''],
+  ['Camara','Lamine','assets/membres/camara-lamine.png',''],
+  ['Camara','Mohmed','assets/membres/camara-mohmed-a.png',''],
+  ['Camara','Mohmed','assets/membres/camara-mohmed-b.png',''],
+  ['Cissé','Moustapha','assets/membres/cisse-moustapha.png',''],
+  ['Conte','Aboubacar','assets/membres/conte-aboubacar.png',''],
+  ['Conte','Mohmed','assets/membres/conte-mohmed.png',''],
+  ['Diaby','Bakaou','assets/membres/diaby-bakaou.png',''],
+  ['Diaby','Demba','assets/membres/diaby-demba.png',''],
+  ['Diallo','Ibrahim','assets/membres/diallo-ibrahim.png',''],
+  ['Diallo','Sadio','assets/membres/diallo-sadio.png',''],
+  ['Diomande','Ousmane','assets/membres/diomande-ousmane.png',''],
+  ['Dolley','Alinani','assets/membres/dolley-alinani.png',''],
+  ['Gomou','Alphonse','assets/membres/gomou-alphonse.png',''],
+  ['Kane','Djibril','assets/membres/kane-djibril.png',''],
+  ['Keita','Sekou','assets/membres/keita-sekou-b.png',''],
+  ['Kourouma','Mamadi','assets/membres/kourouma-mamadi.png',''],
+  ['Oulare','Sayon','assets/membres/oulare-sayon.png',''],
+  ['Sagno','Theophile','assets/membres/sagno-theophile.png',''],
+  ['Soumah','Chérif','assets/membres/soumah-cherif.png',''],
+  ['Soumah','Ibrahim','assets/membres/soumah-ibrahim.png',''],
+  ['Sylla','Aboubacar Kassory','assets/membres/sylla-aboubacar-kassory.png',''],
+  ['Sylla','Albert','assets/membres/sylla-albert.png',''],
+  ['Sylla','Alseny','assets/membres/sylla-alseny.png',''],
+  ['Sylla','Minkael','assets/membres/sylla-minkael.png',''],
+  ['Sylla','Mohmed','assets/membres/sylla-mohmed.png',''],
+  ['Traore','Lamine','assets/membres/traore-lamine.png','']
+];
+const slugPf = e => 'pf-' + (e[2] ? e[2].split('/').pop().replace('.png','') : norm(e[0]+'-'+e[1]).replace(/[^a-z0-9]+/g,'-'));
+const membresManquants = () => MEMBRES_ASGB.filter(e => !db.membres.some(x => x.id === slugPf(e)));
+function preremplirMembres(){
+  const aCreer = membresManquants();
+  if(!aCreer.length){ toast('Tous les membres de l\u2019ASGB sont déjà dans la liste.'); return; }
+  const crees = [];
+  for(const e of aCreer){
+    db.membres.push({ id: slugPf(e), nom: e[0], prenom: e[1], tel: '', adhesion: AN_DEBUT + '-01',
+      statut: 'actif', cotisation: num(db.settings.cotisationDefaut), note: e[3] || '',
+      prelevement: false, autoDepuis: null, photo: e[2] || null });
+    crees.push(slugPf(e));
+  }
+  ui.tab = 'membres';
+  commit();
+  toast(`${crees.length} membre${crees.length>1?'s':''} de l\u2019ASGB ajouté${crees.length>1?'s':''} — cotisations dues à partir de janvier ${AN_DEBUT}. Vous pouvez modifier chaque fiche librement.`, {
+    undoLabel: 'Annuler',
+    undo(){ const s = new Set(crees); db.membres = db.membres.filter(x => !s.has(x.id)); commit(); }
+  });
+}
 
 /* ---------- Rendu ---------- */
 const TABS = [
@@ -600,7 +672,8 @@ function vDash(){
         <li>Pointez les <strong>cotisations</strong> chaque mois (10 € par défaut) et tenez le <strong>journal</strong> des recettes et dépenses.</li>
       </ol>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-gold" data-act="member-new">${icon('plus')} Ajouter un membre</button>
+        <button class="btn btn-gold" data-act="prefill">${icon('users')} Préremplir les ${MEMBRES_ASGB.length} membres de l'ASGB</button>
+        <button class="btn btn-ghost" data-act="member-new">${icon('plus')} Ajouter un membre</button>
         <button class="btn btn-ghost" data-act="tab" data-tab="save">Régler le report 2026</button>
       </div>
     </section>`;
@@ -801,7 +874,7 @@ function vMembres(){
         ? `<span class="badge red">${icon('x')} En retard</span>`
         : `<span class="badge green">${icon('check')} À jour</span>`);
     return `<tr>
-      <td><strong>${esc(nomComplet(m))}</strong>${m.note?`<br><small class="muted">${esc(m.note)}</small>`:''}</td>
+      <td><span class="av-nom">${avatarHtml(m)}<span><strong>${esc(nomComplet(m))}</strong>${m.note?`<br><small class="muted">${esc(m.note)}</small>`:''}</span></span></td>
       <td>${esc(m.tel||'—')}</td>
       <td>${m.adhesion? MOIS_AB[+m.adhesion.slice(5,7)-1]+' '+m.adhesion.slice(0,4) : '—'}</td>
       <td class="num">${eur(m.cotisation)}</td>
@@ -820,6 +893,7 @@ function vMembres(){
         <option value="inactif" ${ui.fStatut==='inactif'?'selected':''}>Inactifs</option>
       </select>
       <span class="spacer" style="flex:1"></span>
+      ${membresManquants().length ? `<button class="btn btn-ghost" data-act="prefill">${icon('users')} Préremplir l'ASGB (${membresManquants().length})</button>` : ''}
       <button class="btn btn-gold" data-act="member-new">${icon('plus')} Nouveau membre</button>
     </div>
     <section class="card" style="padding:0;overflow:hidden">
@@ -827,7 +901,8 @@ function vMembres(){
         <thead><tr><th scope="col">Membre</th><th scope="col">Téléphone</th><th scope="col">Adhésion</th><th class="num" scope="col">Cotisation/mois</th><th scope="col">Statut</th><th scope="col">Cotisations ${Y}</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>${rows}</tbody></table></div>`
       : `<div class="empty">${icon('users')}<p>${db.membres.length? 'Aucun membre ne correspond à la recherche.' : 'Aucun membre enregistré pour l’instant.'}</p>
-         <button class="btn btn-gold" data-act="member-new">${icon('plus')} Ajouter le premier membre</button></div>`}
+         <button class="btn btn-gold" data-act="prefill">${icon('users')} Préremplir les ${MEMBRES_ASGB.length} membres de l'ASGB</button>
+      <button class="btn btn-ghost" data-act="member-new" style="margin-left:8px">${icon('plus')} Ajouter un membre</button></div>`}
     </section>
     <p class="muted">${db.membres.length} membre${db.membres.length>1?'s':''} au total — ${db.membres.filter(m=>m.statut==='actif').length} actif${db.membres.filter(m=>m.statut==='actif').length>1?'s':''}.</p>`;
 }
@@ -863,7 +938,7 @@ function vCot(){
       }
     }
     return `<tr>
-      <td class="cot-name"><strong>${esc(nomComplet(m))}</strong><span class="sub">${m.statut==='inactif'?'Inactif · ':''}${m.prelevement?'Virement auto · ':''}${eur(m.cotisation)}/mois${m.adhesion? ' · depuis '+MOIS_AB[+m.adhesion.slice(5,7)-1].toLowerCase()+' '+m.adhesion.slice(0,4) : ''}</span></td>
+      <td class="cot-name"><span class="av-nom">${avatarHtml(m)}<span><strong>${esc(nomComplet(m))}</strong><span class="sub">${m.statut==='inactif'?'Inactif · ':''}${m.prelevement?'Virement auto · ':''}${eur(m.cotisation)}/mois${m.adhesion? ' · depuis '+MOIS_AB[+m.adhesion.slice(5,7)-1].toLowerCase()+' '+m.adhesion.slice(0,4) : ''}</span></span></span></td>
       ${cells}
       <td class="num" style="font-weight:600">${paye}${du?'/'+du:''}</td>
     </tr>`;
@@ -1183,6 +1258,15 @@ function memberModal(id){
         </label>
         <span class="hint">La cotisation de ce membre sera enregistrée toute seule chaque mois (mode Virement), sans pointage manuel — pour les membres qui ont mis en place un virement permanent vers le compte de l'association.</span>
       </div>
+      <div class="field full"><label>Photo</label>
+        <div class="photo-choix">
+          <span id="mPhotoApercu">${avatarHtml({nom: val('nom','?'), prenom: val('prenom'), photo: m? m.photo : null}, 'av-grande')}</span>
+          <input type="file" id="mPhotoFichier" accept="image/*" hidden>
+          <button type="button" class="btn btn-sm btn-ghost" id="mPhotoBtn">${icon('up')} Choisir une photo</button>
+          <button type="button" class="btn btn-sm btn-danger-ghost" id="mPhotoRetirer" ${m && m.photo ? '' : 'hidden'}>Retirer</button>
+        </div>
+        <span class="hint">Facultatif — vous pourrez l'ajouter ou la changer plus tard. L'image est réduite automatiquement.</span>
+      </div>
       <div class="field full"><label for="mNote">Note</label><input class="input" id="mNote" value="${esc(val('note'))}" autocomplete="off"></div>
     </div>
     <div class="modal-f">
@@ -1194,6 +1278,31 @@ function memberModal(id){
     </form>`,
     bd=>{
       bd.querySelectorAll('[data-adh]').forEach(b=> b.addEventListener('click', ()=>{ bd.querySelector('#mAdh').value = b.dataset.adh; }));
+      // --- photo du membre ---
+      let photoChoisie = m ? (m.photo || null) : null;
+      const majApercu = ()=>{
+        bd.querySelector('#mPhotoApercu').innerHTML = avatarHtml({nom: bd.querySelector('#mNom').value || '?', prenom: bd.querySelector('#mPrenom').value, photo: photoChoisie}, 'av-grande');
+        bd.querySelector('#mPhotoRetirer').hidden = !photoChoisie;
+      };
+      bd.querySelector('#mPhotoBtn').addEventListener('click', ()=> bd.querySelector('#mPhotoFichier').click());
+      bd.querySelector('#mPhotoRetirer').addEventListener('click', ()=>{ photoChoisie = null; majApercu(); });
+      bd.querySelector('#mPhotoFichier').addEventListener('change', ev=>{
+        const f = ev.target.files[0]; if(!f) return;
+        const img = new Image();
+        img.onload = ()=>{
+          const c = document.createElement('canvas');
+          const s = Math.min(1, 480 / Math.max(img.width, img.height));
+          c.width = Math.max(1, Math.round(img.width * s));
+          c.height = Math.max(1, Math.round(img.height * s));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          photoChoisie = c.toDataURL('image/jpeg', 0.82);
+          URL.revokeObjectURL(img.src);
+          majApercu();
+        };
+        img.onerror = ()=>{ toast('Image illisible — essayez une autre photo.'); URL.revokeObjectURL(img.src); };
+        img.src = URL.createObjectURL(f);
+        ev.target.value = '';
+      });
       bd.querySelector('#fMember').addEventListener('submit', e=>{
         e.preventDefault();
         const autoOn = bd.querySelector('#mAuto').checked;
@@ -1209,7 +1318,8 @@ function memberModal(id){
           prelevement: autoOn,
           // le compteur "auto" ne survit que si le membre était déjà actif ET en auto ;
           // sinon (activation, ou réactivation après inactivité) il repart du mois courant
-          autoDepuis: autoOn ? ((m && m.prelevement && m.statut==='actif' && m.autoDepuis) || CUR_Y+'-'+String(CUR_M+1).padStart(2,'0')) : null
+          autoDepuis: autoOn ? ((m && m.prelevement && m.statut==='actif' && m.autoDepuis) || CUR_Y+'-'+String(CUR_M+1).padStart(2,'0')) : null,
+          photo: photoChoisie
         };
         if(!rec.nom){ toast('Le nom est obligatoire.'); return; }
         if(!MOIS_RE.test(rec.adhesion)){ toast('Date d’adhésion invalide — utilisez le format AAAA-MM (ex. ' + CUR_Y + '-01).'); return; }
@@ -1646,6 +1756,7 @@ document.addEventListener('click', e=>{
     case 'tab': ui.tab = el.dataset.tab; render(); window.scrollTo({top:0}); break;
     case 'year': ui.annee = Math.max(AN_DEBUT, Math.min(2100, ui.annee + Number(el.dataset.d))); render(); break;
     case 'member-new': memberModal(null); break;
+    case 'prefill': preremplirMembres(); break;
     case 'member-edit': memberModal(el.dataset.id); break;
     case 'cell': cellAction(el.dataset.id, +el.dataset.mois); break;
     case 'mois-all': encaisserMois(+el.dataset.annee, +el.dataset.mois); break;
