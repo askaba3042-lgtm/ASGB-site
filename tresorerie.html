@@ -165,6 +165,16 @@
   .av-nom{display:flex;align-items:center;gap:10px;text-align:left}
   .av-grande{width:72px;height:72px;font-size:22px}
   .photo-choix{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  /* ---------- Cadreur de photo (rogner dans le cercle) ---------- */
+  .cadreur-fond{position:fixed;inset:0;background:rgba(12,24,50,.66);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+  .cadreur{background:#fff;border-radius:16px;padding:18px;max-width:340px;width:100%;box-shadow:0 24px 60px rgba(12,24,50,.4)}
+  .cadreur h3{font-size:16px;font-weight:700;text-align:center;margin-bottom:12px}
+  .cadreur-zone{display:flex;justify-content:center}
+  #cadreurCanvas{width:260px;height:260px;max-width:100%;border-radius:12px;touch-action:none;cursor:grab;background:#EDF1F7}
+  .cadreur-zoom{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--body);margin:12px 2px 0}
+  .cadreur-zoom input{flex:1;accent-color:var(--navy);min-height:30px}
+  .cadreur .hint{font-size:12px;color:var(--soft);margin-top:8px;text-align:center}
+  .cadreur-boutons{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
   .th-all{display:flex;align-items:center;justify-content:center;margin:3px auto 0;width:28px;height:22px;border-radius:6px;border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok-ink)}
   .th-all:hover{border-color:var(--vert)}
   .th-all svg{width:12px;height:12px}
@@ -546,8 +556,8 @@ const membresTries = () => [...db.membres].sort((a,b)=> norm(a.nom+a.prenom).loc
 const nomComplet = m => m.nom + (m.prenom? ' '+m.prenom : ''); // Nom Prénom : l'ordre alphabétique par nom reste lisible
 const initialesDe = m => (((m.nom||' ')[0]||'') + ((m.prenom||' ')[0]||'')).toUpperCase().trim() || '?';
 function chargerScript(src){ return new Promise((res, rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('chargement script')); document.head.appendChild(s); }); }
-async function photoVersDataUrl(fichier){
-  // Convertit n'importe quelle photo (y compris HEIC/HEIF d'iPhone) en petite image JPEG intégrée.
+async function photoVersSource(fichier){
+  // Décode n'importe quelle photo (y compris HEIC/HEIF d'iPhone) en image prête à dessiner.
   const lireImage = blob => new Promise((res, rej)=>{
     const img = new Image();
     img.onload = ()=> res(img);
@@ -576,13 +586,84 @@ async function photoVersDataUrl(fichier){
   let source = null;
   if(!enHeic){ try { source = await lireImage(fichier); } catch(e){ source = null; } }
   if(!source) source = await decoderHeic(); // HEIC déclaré, ou format que le navigateur ne lit pas
-  const c = document.createElement('canvas');
-  const s = Math.min(1, 480 / Math.max(source.width, source.height));
-  c.width = Math.max(1, Math.round(source.width * s));
-  c.height = Math.max(1, Math.round(source.height * s));
-  c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
-  if(source.src) URL.revokeObjectURL(source.src);
-  return c.toDataURL('image/jpeg', 0.82);
+  return source;
+}
+
+function cadrerPhoto(source){
+  // Cadrage interactif : glisser pour déplacer, curseur (ou molette) pour zoomer ;
+  // ce qui est dans le cercle devient la photo. Renvoie un JPEG 480×480, ou null si annulé.
+  return new Promise(resolve => {
+    const S = 520, D = 488;                      // taille interne du canvas, diamètre du cercle
+    const iw = source.width, ih = source.height;
+    const echMin = D / Math.min(iw, ih);
+    let zoom = 1, ox = 0, oy = 0, glisse = null;
+    const ov = document.createElement('div');
+    ov.className = 'cadreur-fond';
+    ov.innerHTML = `
+      <div class="cadreur" role="dialog" aria-modal="true" aria-label="Cadrer la photo">
+        <h3>Cadrez la photo dans le cercle</h3>
+        <div class="cadreur-zone"><canvas id="cadreurCanvas" width="${S}" height="${S}"></canvas></div>
+        <label class="cadreur-zoom">Zoom <input type="range" id="cadreurZoom" min="100" max="300" value="100" aria-label="Zoom"></label>
+        <p class="hint">Déplacez la photo avec le doigt ou la souris — la partie visible dans le cercle sera conservée.</p>
+        <div class="cadreur-boutons">
+          <button type="button" class="btn btn-ghost" id="cadreurAnnuler">Annuler</button>
+          <button type="button" class="btn btn-primary" id="cadreurOk">Valider le cadrage</button>
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+    const cv = ov.querySelector('#cadreurCanvas');
+    const ctx = cv.getContext('2d');
+    const borne = ()=>{
+      const ech = echMin * zoom;
+      const mx = Math.max(0, (iw * ech - D) / 2), my = Math.max(0, (ih * ech - D) / 2);
+      ox = Math.max(-mx, Math.min(mx, ox));
+      oy = Math.max(-my, Math.min(my, oy));
+    };
+    const dessine = ()=>{
+      borne();
+      const ech = echMin * zoom;
+      ctx.clearRect(0, 0, S, S);
+      ctx.drawImage(source, S/2 + ox - iw*ech/2, S/2 + oy - ih*ech/2, iw*ech, ih*ech);
+      ctx.fillStyle = 'rgba(12,24,50,.55)';
+      ctx.beginPath(); ctx.rect(0, 0, S, S); ctx.arc(S/2, S/2, D/2, 0, Math.PI*2);
+      ctx.fill('evenodd');
+      ctx.beginPath(); ctx.arc(S/2, S/2, D/2, 0, Math.PI*2);
+      ctx.lineWidth = 4; ctx.strokeStyle = '#C9A24B'; ctx.stroke();
+    };
+    dessine();
+    const rapport = ()=> S / cv.getBoundingClientRect().width;
+    cv.addEventListener('pointerdown', e=>{ e.preventDefault(); glisse = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
+    cv.addEventListener('pointermove', e=>{
+      if(!glisse) return;
+      const r = rapport();
+      ox += (e.clientX - glisse.x) * r;
+      oy += (e.clientY - glisse.y) * r;
+      glisse = {x:e.clientX, y:e.clientY};
+      dessine();
+    });
+    const lache = ()=>{ glisse = null; cv.style.cursor='grab'; };
+    cv.addEventListener('pointerup', lache);
+    cv.addEventListener('pointercancel', lache);
+    const curseur = ov.querySelector('#cadreurZoom');
+    curseur.addEventListener('input', ()=>{ zoom = curseur.value / 100; dessine(); });
+    cv.addEventListener('wheel', e=>{
+      e.preventDefault();
+      curseur.value = Math.max(100, Math.min(300, (+curseur.value) - Math.sign(e.deltaY) * 10));
+      zoom = curseur.value / 100; dessine();
+    }, {passive:false});
+    const fini = v => { ov.remove(); resolve(v); };
+    ov.addEventListener('mousedown', e=>{ if(e.target === ov) fini(null); });
+    ov.querySelector('#cadreurAnnuler').addEventListener('click', ()=> fini(null));
+    ov.querySelector('#cadreurOk').addEventListener('click', ()=>{
+      const ech = echMin * zoom;
+      const sx = ((S - D)/2 - (S/2 + ox - iw*ech/2)) / ech;
+      const sy = ((S - D)/2 - (S/2 + oy - ih*ech/2)) / ech;
+      const sortie = document.createElement('canvas');
+      sortie.width = sortie.height = 480;
+      sortie.getContext('2d').drawImage(source, sx, sy, D/ech, D/ech, 0, 0, 480, 480);
+      fini(sortie.toDataURL('image/jpeg', 0.85));
+    });
+  });
 }
 function avatarHtml(m, classe){
   const init = esc(initialesDe(m));
@@ -1301,6 +1382,7 @@ function memberModal(id){
           <span id="mPhotoApercu">${avatarHtml({nom: val('nom','?'), prenom: val('prenom'), photo: m? m.photo : null}, 'av-grande')}</span>
           <input type="file" id="mPhotoFichier" accept="image/*" hidden>
           <button type="button" class="btn btn-sm btn-ghost" id="mPhotoBtn">${icon('up')} Choisir une photo</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="mPhotoCadrer" ${m && m.photo ? '' : 'hidden'}>Recadrer</button>
           <button type="button" class="btn btn-sm btn-danger-ghost" id="mPhotoRetirer" ${m && m.photo ? '' : 'hidden'}>Retirer</button>
         </div>
         <span class="hint">Facultatif — vous pourrez l'ajouter ou la changer plus tard. L'image est réduite automatiquement.</span>
@@ -1321,9 +1403,17 @@ function memberModal(id){
       const majApercu = ()=>{
         bd.querySelector('#mPhotoApercu').innerHTML = avatarHtml({nom: bd.querySelector('#mNom').value || '?', prenom: bd.querySelector('#mPrenom').value, photo: photoChoisie}, 'av-grande');
         bd.querySelector('#mPhotoRetirer').hidden = !photoChoisie;
+        bd.querySelector('#mPhotoCadrer').hidden = !photoChoisie;
       };
       bd.querySelector('#mPhotoBtn').addEventListener('click', ()=> bd.querySelector('#mPhotoFichier').click());
       bd.querySelector('#mPhotoRetirer').addEventListener('click', ()=>{ photoChoisie = null; majApercu(); });
+      bd.querySelector('#mPhotoCadrer').addEventListener('click', async ()=>{
+        if(!photoChoisie) return;
+        const img = new Image();
+        await new Promise((r, j)=>{ img.onload = r; img.onerror = j; img.src = photoChoisie; });
+        const cadree = await cadrerPhoto(img);
+        if(cadree){ photoChoisie = cadree; majApercu(); }
+      });
       bd.querySelector('#mPhotoFichier').addEventListener('change', async ev=>{
         const f = ev.target.files[0]; ev.target.value = '';
         if(!f) return;
@@ -1331,14 +1421,17 @@ function memberModal(id){
         const texteBtn = btn.innerHTML;
         btn.disabled = true; btn.innerHTML = 'Préparation de la photo…';
         try {
-          photoChoisie = await photoVersDataUrl(f);  // gère aussi les photos iPhone (HEIC)
-          majApercu();
+          const source = await photoVersSource(f);        // gère aussi les photos iPhone (HEIC)
+          btn.disabled = false; btn.innerHTML = texteBtn;
+          const cadree = await cadrerPhoto(source);        // cadrage dans le cercle par l'utilisateur
+          if(source.src) URL.revokeObjectURL(source.src);
+          if(cadree){ photoChoisie = cadree; majApercu(); }
         } catch(e){
+          btn.disabled = false; btn.innerHTML = texteBtn;
           toast(navigator.onLine
             ? 'Photo impossible à lire — essayez un fichier JPG ou PNG.'
             : 'Photo iPhone (HEIC) : la conversion a besoin d\u2019internet. Reconnectez-vous, ou choisissez un JPG/PNG.');
         }
-        btn.disabled = false; btn.innerHTML = texteBtn;
       });
       bd.querySelector('#fMember').addEventListener('submit', e=>{
         e.preventDefault();
