@@ -1268,28 +1268,14 @@ function vSave(){
             <p style="font-size:14px;margin-bottom:10px">État :
               ${sync.etat==='ok'
                 ? `<span class="badge green">${icon('check')} Synchronisé</span>`
-                : `<span class="badge gold">${icon('alert')} Hors ligne — saisies conservées sur cet appareil</span>`}
+                : `<span class="badge gold">${icon('alert')} Hors ligne — saisies conservées sur cet appareil, renvoyées à la reconnexion</span>`}
             </p>
-            <p class="muted" style="margin-bottom:12px;word-break:break-all">Base : ${esc(sync.cfg.url)}<br>
-            Chaque modification est partagée automatiquement entre tous les appareils connectés. En cas de saisie simultanée au même instant, la dernière enregistrée l'emporte.</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button class="btn btn-gold" data-act="sync-invitation">Inviter le trésorier</button>
-              <button class="btn btn-ghost" data-act="sync-desactiver">Désactiver</button>
-            </div>`
+            <p style="font-size:14px;margin-bottom:12px">La synchronisation de l'ASGB est <strong>automatique</strong> : toute saisie faite ici se retrouve sur tous les appareils de l'association, et inversement — rien à configurer.</p>
+            <p class="muted" style="margin-bottom:12px">Pour un nouvel appareil (téléphone, ordinateur…), il suffit d'ouvrir l'outil : la connexion se fait toute seule. En cas de saisie simultanée au même instant, la dernière enregistrée l'emporte.</p>
+            <button class="btn btn-ghost btn-sm" data-act="sync-desactiver">Désactiver sur cet appareil</button>`
           : `
-            <p style="font-size:14px;margin-bottom:12px">Pour que le président et le trésorier voient les <strong>mêmes données, mises à jour automatiquement des deux côtés</strong>, reliez l'outil à une petite base en ligne gratuite (Firebase, hébergée en Europe). Une seule personne suit le guide ; l'autre n'a plus qu'à coller l'adresse et le code.</p>
-            <div class="form-grid">
-              <div class="field full"><label for="syncUrl">Adresse de la base en ligne</label>
-                <input class="input" id="syncUrl" placeholder="https://…firebasedatabase.app" value="${esc((sync.cfg&&sync.cfg.url)||'')}" autocomplete="off"></div>
-              <div class="field full"><label for="syncCode">Code d'équipe (secret)</label>
-                <div style="display:flex;gap:8px"><input class="input" id="syncCode" style="flex:1" value="${esc((sync.cfg&&sync.cfg.code)||'')}" autocomplete="off">
-                <button class="btn btn-ghost" type="button" data-act="sync-generer">Générer</button></div>
-                <span class="hint">C'est la clé d'accès aux données : ne la partagez qu'avec le bureau.</span></div>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-              <button class="btn btn-ghost" data-act="sync-guide">Guide pas à pas (5 min)</button>
-              <button class="btn btn-primary" data-act="sync-activer">${icon('check')} Activer la synchronisation</button>
-            </div>`}
+            <p style="font-size:14px;margin-bottom:12px">La synchronisation automatique est <strong>désactivée sur cet appareil</strong> : les saisies restent locales et ne sont pas partagées avec les autres appareils de l'association.</p>
+            <button class="btn btn-primary" data-act="sync-reactiver">${icon('check')} Réactiver la synchronisation</button>`}
         </section>
 
         <section class="card" style="border-left:4px solid var(--gold)">
@@ -1736,6 +1722,11 @@ function csvJournal(){
 
 /* ===================== Synchronisation en ligne (partage bureau) ===================== */
 const SYNC_KEY = 'asgb-tresorerie-sync';
+// Base partagée de l'association : la synchronisation s'active toute seule sur chaque appareil.
+const SYNC_DEFAUT = {
+  url: 'https://asgb-treso-default-rtdb.europe-west1.firebasedatabase.app',
+  code: 'asgb-rdrk8a9benhipvi2gkhvp1hi4b8z'
+};
 const sync = { cfg: null, es: null, etat: 'off', pushTimer: null, lastPushedRev: 0 };
 try { sync.cfg = JSON.parse(localStorage.getItem(SYNC_KEY)) || null; } catch(e){ sync.cfg = null; }
 
@@ -1924,6 +1915,11 @@ document.addEventListener('click', e=>{
       break;
     }
     case 'sync-invitation': syncInvitationModal(); break;
+    case 'sync-reactiver':
+      sync.cfg = { url: SYNC_DEFAUT.url, code: SYNC_DEFAUT.code, actif: true };
+      syncSaveCfg(); syncStart(); render();
+      toast('Synchronisation réactivée : cet appareil partage à nouveau les données de l\u2019ASGB.');
+      break;
     case 'sync-desactiver':
       confirmDlg({
         title: 'Désactiver la synchronisation ?',
@@ -2000,8 +1996,12 @@ if(autoCrees.length){
 } else {
   render();
 }
-rejoindreParLien(); // lien d'invitation #sync=… : configuration automatique sur ce nouvel appareil
-syncStart(); // reprend la synchronisation partagée si elle a été activée sur cet appareil
+if(!sync.cfg){ // premier passage sur cet appareil : synchronisation automatique de l'association
+  sync.cfg = { url: SYNC_DEFAUT.url, code: SYNC_DEFAUT.code, actif: true };
+  syncSaveCfg();
+}
+rejoindreParLien(); // lien d'invitation #sync=… : configuration (ou remplacement) par lien
+syncStart(); // connexion à la base partagée, sauf si désactivée volontairement sur cet appareil
 </script>
 </body>
 </html>
