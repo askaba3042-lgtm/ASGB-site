@@ -175,6 +175,17 @@
   .cadreur-zoom input{flex:1;accent-color:var(--navy);min-height:30px}
   .cadreur .hint{font-size:12px;color:var(--soft);margin-top:8px;text-align:center}
   .cadreur-boutons{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+  /* ---------- Écran de verrouillage (code à 4 chiffres) ---------- */
+  .verrou{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(circle at 25% 15%,#24366B 0%,var(--navy) 50%,var(--navy-deep) 100%)}
+  .verrou-boite{text-align:center;max-width:300px;width:100%}
+  .verrou-logo{display:inline-flex;width:68px;height:68px;background:#fff;border-radius:18px;padding:7px;margin-bottom:14px}
+  .verrou-boite h2{color:#fff;font-size:20px;margin-bottom:4px}
+  .verrou-boite p{color:#C7D0E4;font-size:14px;margin-bottom:18px}
+  #verrouPin{width:190px;padding:12px;text-align:center;font-size:30px;letter-spacing:14px;border-radius:12px;border:none;
+    background:rgba(255,255,255,.12);color:#fff;caret-color:var(--gold);outline:2px solid rgba(201,162,75,.5)}
+  #verrouPin:focus{outline:2.5px solid var(--gold)}
+  .verrou-err{color:#FFB4BC;font-size:13.5px;font-weight:600;margin-top:12px;min-height:18px}
   .th-all{display:flex;align-items:center;justify-content:center;margin:3px auto 0;width:28px;height:22px;border-radius:6px;border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok-ink)}
   .th-all:hover{border-color:var(--vert)}
   .th-all svg{width:12px;height:12px}
@@ -1722,11 +1733,30 @@ function csvJournal(){
 
 /* ===================== Synchronisation en ligne (partage bureau) ===================== */
 const SYNC_KEY = 'asgb-tresorerie-sync';
-// Base partagée de l'association : la synchronisation s'active toute seule sur chaque appareil.
-const SYNC_DEFAUT = {
-  url: 'https://asgb-treso-default-rtdb.europe-west1.firebasedatabase.app',
-  code: 'asgb-rdrk8a9benhipvi2gkhvp1hi4b8z'
+// Base partagée de l'association, CHIFFRÉE par le code d'accès à 4 chiffres :
+// sans le code, ni l'adresse ni la clé de la base ne sont lisibles dans la page.
+const SYNC_CHIFFRE = {
+  sel: 'cc5c54ad4b99ffdde7fdfe882794b707',
+  iv: '97ae638202855c5203c399f2',
+  donnees: '3ajnDjJfWu9kjSg7n/ZwlcJiBMNf0GsYEvetT1J7S6wQtI6nu6CSjYmLjzuqamZ9/PYdLQIYDGUNGe2EEi9T80P18O4xvI5g6Jb7txcaDfJl6+Dg8Jg7eDsm79taXX11MpnnmNGTqWRHAIDLECb2hL2JgrLYFoHhlAlJ1KiGVQMRBwwMJOg='
 };
+let SYNC_DEFAUT = null; // rempli après déverrouillage
+const VERROU_KEY = 'asgb-tresorerie-verrou';
+const hexOctets = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+async function essayerCode(pin){
+  try {
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey('raw', enc.encode(String(pin)), 'PBKDF2', false, ['deriveKey']);
+    const cle = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: hexOctets(SYNC_CHIFFRE.sel), iterations: 310000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const clair = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: hexOctets(SYNC_CHIFFRE.iv) }, cle,
+      Uint8Array.from(atob(SYNC_CHIFFRE.donnees), c => c.charCodeAt(0)));
+    SYNC_DEFAUT = JSON.parse(new TextDecoder().decode(clair));
+    return true;
+  } catch(e){ return false; }
+}
 const sync = { cfg: null, es: null, etat: 'off', pushTimer: null, lastPushedRev: 0 };
 try { sync.cfg = JSON.parse(localStorage.getItem(SYNC_KEY)) || null; } catch(e){ sync.cfg = null; }
 
@@ -1988,20 +2018,65 @@ document.addEventListener('visibilitychange', ()=>{
 
 /* ---------- Init ---------- */
 document.getElementById('logoTop').innerHTML = LOGO;
-const autoCrees = autoEncaisse();
-if(autoCrees.length){
-  commit();
-  toast(`${autoCrees.length} cotisation${autoCrees.length>1?'s':''} enregistrée${autoCrees.length>1?'s':''} automatiquement (virement permanent).`,
-    {undoLabel:'Annuler', undo(){ undoAuto(autoCrees); }});
-} else {
-  render();
+function demarrerOutil(){
+  const autoCrees = autoEncaisse();
+  if(autoCrees.length){
+    commit();
+    toast(`${autoCrees.length} cotisation${autoCrees.length>1?'s':''} enregistrée${autoCrees.length>1?'s':''} automatiquement (virement permanent).`,
+      {undoLabel:'Annuler', undo(){ undoAuto(autoCrees); }});
+  } else {
+    render();
+  }
+  if(!sync.cfg){ // premier passage sur cet appareil : synchronisation automatique de l'association
+    sync.cfg = { url: SYNC_DEFAUT.url, code: SYNC_DEFAUT.code, actif: true };
+    syncSaveCfg();
+  }
+  rejoindreParLien(); // lien d'invitation #sync=… : configuration (ou remplacement) par lien
+  syncStart(); // connexion à la base partagée, sauf si désactivée volontairement sur cet appareil
 }
-if(!sync.cfg){ // premier passage sur cet appareil : synchronisation automatique de l'association
-  sync.cfg = { url: SYNC_DEFAUT.url, code: SYNC_DEFAUT.code, actif: true };
-  syncSaveCfg();
+
+async function verrouDemarrage(){
+  // Code d'accès à 4 chiffres : demandé une fois par appareil, puis mémorisé.
+  let pinConnu = null;
+  try { pinConnu = localStorage.getItem(VERROU_KEY); } catch(e){}
+  if(pinConnu && await essayerCode(pinConnu)){ demarrerOutil(); return; }
+  const ov = document.createElement('div');
+  ov.className = 'verrou';
+  ov.innerHTML = `
+    <div class="verrou-boite">
+      <span class="verrou-logo"><img src="assets/logo-mark.svg" alt="" style="width:100%"></span>
+      <h2>Trésorerie ASGB</h2>
+      <p>Entrez le code d'accès de l'association</p>
+      <input id="verrouPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-label="Code d'accès à 4 chiffres">
+      <p class="verrou-err" id="verrouErr"></p>
+    </div>`;
+  document.body.appendChild(ov);
+  const champ = ov.querySelector('#verrouPin');
+  const err = ov.querySelector('#verrouErr');
+  setTimeout(()=> champ.focus(), 50);
+  let essais = 0, bloqueJusqua = 0;
+  champ.addEventListener('input', async ()=>{
+    champ.value = champ.value.replace(/\D/g, '').slice(0, 4);
+    if(champ.value.length !== 4) return;
+    if(Date.now() < bloqueJusqua){
+      err.textContent = 'Trop d\u2019essais — patientez ' + Math.ceil((bloqueJusqua - Date.now())/1000) + ' s.';
+      champ.value = ''; return;
+    }
+    champ.disabled = true;
+    const ok = await essayerCode(champ.value);
+    if(ok){
+      try { localStorage.setItem(VERROU_KEY, champ.value); } catch(e){}
+      ov.remove();
+      demarrerOutil();
+    } else {
+      essais++;
+      if(essais >= 5){ bloqueJusqua = Date.now() + 30000; essais = 0; err.textContent = 'Trop d\u2019essais — patientez 30 s.'; }
+      else err.textContent = 'Code incorrect';
+      champ.value = ''; champ.disabled = false; champ.focus();
+    }
+  });
 }
-rejoindreParLien(); // lien d'invitation #sync=… : configuration (ou remplacement) par lien
-syncStart(); // connexion à la base partagée, sauf si désactivée volontairement sur cet appareil
+verrouDemarrage();
 </script>
 </body>
 </html>
