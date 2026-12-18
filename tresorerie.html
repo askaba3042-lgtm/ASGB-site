@@ -312,8 +312,8 @@ const KEY = 'asgb-tresorerie-v1';
 const MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const MOIS_AB = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
 const MODES = ['Espèces','Virement','Chèque','Autre'];
-const CAT_REC = ['Don','Événement','Subvention','Collecte solidarité','Autre recette'];
-const CAT_DEP = ['Solidarité / entraide','Événement','Fonctionnement','Solidarité internationale','Autre dépense'];
+const CAT_REC = ['Don','Événement','Subvention','Collecte solidarité','Ajustement','Autre recette'];
+const CAT_DEP = ['Solidarité / entraide','Événement','Fonctionnement','Solidarité internationale','Ajustement','Autre dépense'];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur = n => (Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
@@ -846,7 +846,8 @@ function vDash(){
     </div>
 
     <div class="grid-kpi">
-      <div class="kpi t-gold">
+      <div class="kpi t-gold" style="position:relative">
+        <button class="icon-btn" data-act="solde-ajuster" aria-label="Modifier le solde de caisse" title="Modifier le solde de caisse" style="position:absolute;top:10px;right:10px">${icon('pencil')}</button>
         <span class="k-label">${icon('wallet')} Solde de caisse</span>
         <span class="k-value">${eur(solde)}</span>
         <span class="k-sub">au ${frDate(todayISO())}${num(db.settings.soldeInitial) ? ' · report fin 2026 inclus ('+eur(db.settings.soldeInitial)+')' : ''}</span>
@@ -1642,6 +1643,38 @@ function opModal(id){
     });
 }
 
+function soldeModal(){
+  const actuel = soldeTotal();
+  openModal(`${modalHead('Modifier le solde de caisse')}
+    <form id="fSolde">
+    <div class="modal-b">
+      <p class="muted" style="margin-bottom:14px">Solde actuel : <strong>${eur(actuel)}</strong>.<br>
+      Indiquez le solde réel de la caisse : l&rsquo;écart sera enregistré comme une opération d&rsquo;<strong>ajustement</strong>, visible dans l&rsquo;onglet Opérations (modifiable ou supprimable à tout moment).</p>
+      <div class="form-grid">
+        <div class="field"><label for="sNouveau">Nouveau solde (€) <span class="req">*</span></label><input class="input" id="sNouveau" type="number" step="0.01" required value="${actuel.toFixed(2)}"></div>
+        <div class="field"><label for="sNote">Motif (recommandé)</label><input class="input" id="sNote" placeholder="Ex. : erreur de saisie, frais bancaires…" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="modal-f"><span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" data-close-btn>Annuler</button>
+      <button type="submit" class="btn btn-primary">${icon('check')} Enregistrer</button>
+    </div>
+    </form>`,
+    bd=>{
+      bd.querySelector('#fSolde').addEventListener('submit', e=>{
+        e.preventDefault();
+        const nouveau = num(bd.querySelector('#sNouveau').value);
+        const ecart = Math.round((nouveau - actuel) * 100) / 100;
+        if(!ecart){ closeModal(); toast('Le solde est déjà de ' + eur(actuel) + ' — rien à changer.'); return; }
+        db.operations.push({ id: uid(), date: todayISO(), sens: ecart > 0 ? 'recette' : 'depense',
+          categorie: 'Ajustement', libelle: 'Ajustement du solde de caisse', montant: Math.abs(ecart),
+          mode: 'Autre', note: bd.querySelector('#sNote').value.trim() });
+        closeModal(); commit();
+        toast('Solde mis à jour : ' + eur(nouveau) + ' (ajustement de ' + (ecart > 0 ? '+ ' : '− ') + eur(Math.abs(ecart)) + ' enregistré).');
+      });
+    });
+}
+
 /* ===================== Toast ===================== */
 const toastEl = document.getElementById('toast');
 let toastTimer;
@@ -1914,6 +1947,7 @@ document.addEventListener('click', e=>{
     case 'mois-all': encaisserMois(+el.dataset.annee, +el.dataset.mois); break;
     case 'pointage': pointageModal(); break;
     case 'op-new': opModal(null); break;
+    case 'solde-ajuster': soldeModal(); break;
     case 'op-edit': opModal(el.dataset.id); break;
     case 'op-del': {
       const o = db.operations.find(x=>x.id===el.dataset.id);
