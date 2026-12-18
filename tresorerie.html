@@ -297,6 +297,7 @@ const deMois = i => (/^[AEIOUÉ]/.test(MOIS[i]) ? "d'" : "de ") + MOIS[i];
 const num = v => { const n = Number(String(v).replace(/\s/g,'').replace(',','.')); return isFinite(n) ? n : 0; };
 const NOW = new Date();
 const CUR_Y = NOW.getFullYear(), CUR_M = NOW.getMonth();
+const AN_DEBUT = 2027; // démarrage officiel de la comptabilité : janvier 2027, sur la base du report fin 2026
 
 /* ---------- Icônes (SVG inline, style Lucide) ---------- */
 const IC = {
@@ -335,7 +336,7 @@ function defaultDb(){
     version: 1,
     updatedAt: null,
     lastExport: null,
-    settings: { cotisationDefaut: 10, soldeInitial: 0, exerciceDebut: CUR_Y + '-01' },
+    settings: { cotisationDefaut: 10, soldeInitial: 0, exerciceDebut: AN_DEBUT + '-01' },
     membres: [],     // {id, nom, prenom, tel, adhesion:'YYYY-MM', statut, cotisation, note, prelevement, autoDepuis}
     paiements: [],   // {id, membreId, annee, mois(0-11), montant, date:'YYYY-MM-DD', mode}
     operations: [],  // {id, date, sens:'recette'|'depense', categorie, libelle, montant, mode, note}
@@ -390,11 +391,11 @@ function commit(){
 /* ---------- État d'interface ---------- */
 const ui = {
   tab: 'dash',
-  annee: CUR_Y,
+  annee: Math.max(CUR_Y, AN_DEBUT),
   qMembres: '', fStatut: 'tous',
   qCot: '',
   fSens: 'tous', qJournal: '',
-  rapMois: CUR_M, rapAnnee: CUR_Y,
+  rapMois: (CUR_Y < AN_DEBUT ? 0 : CUR_M), rapAnnee: Math.max(CUR_Y, AN_DEBUT),
   chartTable: false
 };
 
@@ -404,9 +405,11 @@ function payMap(){ const map=new Map(); for(const p of db.paiements) map.set(pay
 
 function estDu(m, annee, mois){
   if(m.statut !== 'actif') return false;
+  const idx = annee*12 + mois;
+  if(idx < AN_DEBUT*12) return false; // aucune cotisation due avant janvier 2027
   if(!m.adhesion) return true;
   const [ay,am] = m.adhesion.split('-').map(Number);
-  return (annee*12+mois) >= (ay*12+(am-1));
+  return idx >= (ay*12+(am-1));
 }
 const moisEcoule = (annee,mois) => (annee*12+mois) < (CUR_Y*12+CUR_M); // strictement passé
 const moisCourantOuPasse = (annee,mois) => (annee*12+mois) <= (CUR_Y*12+CUR_M);
@@ -490,6 +493,7 @@ function autoManquants(){ // paiements à créer pour les membres en virement pe
     const [dy,dm] = m.autoDepuis.split('-').map(Number);
     let start = dy*12 + (dm-1);
     if(m.adhesion){ const [ay,am] = m.adhesion.split('-').map(Number); start = Math.max(start, ay*12+(am-1)); }
+    start = Math.max(start, AN_DEBUT*12); // rien avant janvier 2027
     for(let idx=start; idx<=cur; idx++){
       const Y = Math.floor(idx/12), mo = idx%12;
       if(pm.get(payKey(m.id,Y,mo))) continue;
@@ -591,13 +595,13 @@ function vDash(){
       <h2>Bienvenue dans l'outil de trésorerie de l'ASGB</h2>
       <p>Toutes les données restent enregistrées <strong>dans ce navigateur</strong>, sur cet ordinateur. Pour démarrer :</p>
       <ol>
-        <li>Réglez le <strong>solde initial</strong> de la caisse (onglet Sauvegarde) ;</li>
+        <li>Réglez le <strong>report 2026</strong> — le solde de l'association fin 2026 (onglet Sauvegarde) ;</li>
         <li>Ajoutez les <strong>membres</strong> de l'association ;</li>
         <li>Pointez les <strong>cotisations</strong> chaque mois (10 € par défaut) et tenez le <strong>journal</strong> des recettes et dépenses.</li>
       </ol>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-gold" data-act="member-new">${icon('plus')} Ajouter un membre</button>
-        <button class="btn btn-ghost" data-act="tab" data-tab="save">Régler le solde initial</button>
+        <button class="btn btn-ghost" data-act="tab" data-tab="save">Régler le report 2026</button>
       </div>
     </section>`;
   }
@@ -642,7 +646,7 @@ function vDash(){
       <div class="kpi t-gold">
         <span class="k-label">${icon('wallet')} Solde de caisse</span>
         <span class="k-value">${eur(solde)}</span>
-        <span class="k-sub">au ${frDate(todayISO())}</span>
+        <span class="k-sub">au ${frDate(todayISO())}${num(db.settings.soldeInitial) ? ' · report fin 2026 inclus ('+eur(db.settings.soldeInitial)+')' : ''}</span>
       </div>
       <div class="kpi t-green">
         <span class="k-label">${icon('euro')} Cotisations ${Y}</span>
@@ -990,7 +994,7 @@ function vRapport(){
       <div class="rap-sec">
         <h3>Synthèse du mois</h3>
         <table class="rap-kv">
-          <tr><td>Solde en caisse au 1er ${MOIS[M].toLowerCase()} ${Y}</td><td>${eur(soldeDebut)}</td></tr>
+          <tr><td>${(Y===AN_DEBUT && M===0) ? 'Report de l&rsquo;exercice 2026 (solde au 31 décembre 2026)' : `Solde en caisse au 1er ${MOIS[M].toLowerCase()} ${Y}`}</td><td>${eur(soldeDebut)}</td></tr>
           <tr><td>Cotisations encaissées dans le mois (${paysMois.length} paiement${paysMois.length>1?'s':''})</td><td>+ ${eur(totCot)}</td></tr>
           <tr><td>Autres recettes (${opsMois.filter(o=>o.sens==='recette').length})</td><td>+ ${eur(totRec)}</td></tr>
           <tr><td>Dépenses (${opsMois.filter(o=>o.sens==='depense').length})</td><td>− ${eur(totDep)}</td></tr>
@@ -1021,12 +1025,11 @@ function vRapport(){
     </div>`;
 }
 function rangeAnnees(){
-  let min = CUR_Y, max = CUR_Y;
-  const vu = y => { if(isFinite(y) && y >= 2000 && y <= 2100){ if(y < min) min = y; if(y > max) max = y; } };
+  let max = Math.max(CUR_Y, AN_DEBUT);
+  const vu = y => { if(isFinite(y) && y > max && y <= 2100) max = y; };
   for(const p of db.paiements) vu(p.annee);
   for(const o of db.operations) if(o.date) vu(+o.date.slice(0,4));
-  min = Math.min(min, 2026);
-  const out=[]; for(let y = Math.min(max+1, 2100); y >= min; y--) out.push(y);
+  const out=[]; for(let y = Math.min(max+1, 2100); y >= AN_DEBUT; y--) out.push(y); // rien avant 2027
   return out;
 }
 
@@ -1045,9 +1048,9 @@ function vSave(){
               <span class="hint">Appliquée aux nouveaux membres (modifiable membre par membre).</span>
             </div>
             <div class="field">
-              <label for="setSolde">Solde initial de la caisse</label>
+              <label for="setSolde">Report au 1er janvier 2027 (solde fin 2026)</label>
               <input class="input" id="setSolde" type="number" step="0.01" value="${s.soldeInitial}">
-              <span class="hint">Argent déjà en caisse avant la première saisie dans l'outil.</span>
+              <span class="hint">Montant total que possède l'association au 31 décembre 2026. C'est la base de départ : toutes les cotisations et opérations à partir de janvier 2027 s'y ajoutent ou s'en retranchent.</span>
             </div>
             <div class="full"><button class="btn btn-primary" type="submit">${icon('check')} Enregistrer les paramètres</button></div>
           </form>
@@ -1160,9 +1163,9 @@ function memberModal(id){
       <div class="field"><label for="mPrenom">Prénom</label><input class="input" id="mPrenom" value="${esc(val('prenom'))}" autocomplete="off"></div>
       <div class="field"><label for="mTel">Téléphone</label><input class="input" id="mTel" type="tel" value="${esc(val('tel'))}" autocomplete="off"></div>
       <div class="field full"><label for="mAdh">Membre depuis <span class="req">*</span></label>
-        <input class="input" id="mAdh" type="month" required pattern="\\d{4}-(0[1-9]|1[0-2])" placeholder="AAAA-MM" value="${esc(val('adhesion', CUR_Y+'-01'))}">
+        <input class="input" id="mAdh" type="month" required pattern="\\d{4}-(0[1-9]|1[0-2])" placeholder="AAAA-MM" value="${esc(val('adhesion', AN_DEBUT+'-01'))}">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-          <button type="button" class="btn btn-sm btn-ghost" data-adh="${CUR_Y}-01">Cotise depuis janvier ${CUR_Y}</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-adh="${AN_DEBUT}-01">Cotise depuis janvier ${AN_DEBUT}</button>
           <button type="button" class="btn btn-sm btn-ghost" data-adh="${CUR_Y}-${String(CUR_M+1).padStart(2,'0')}">A adhéré ce mois-ci (${MOIS_AB[CUR_M].toLowerCase()} ${CUR_Y})</button>
         </div>
         <span class="hint">La cotisation est due à partir de ce mois. Pour quelqu'un qui rejoint l'association en cours d'année, choisissez son mois d'adhésion : les mois précédents seront marqués « – » (non concerné), sans aucun retard compté.</span></div>
@@ -1296,7 +1299,7 @@ function paymentModal(p, m){
 /* ---- Pointage rapide ---- */
 function pointageModal(){
   const Y = ui.annee;
-  const defM = (Y===CUR_Y)? CUR_M : 11;
+  const defM = (Y===CUR_Y)? CUR_M : (Y > CUR_Y ? 0 : 11);
   const build = (mois)=>{
     const pm = payMap();
     const list = membresTries().filter(m=> estDu(m,Y,mois) && !pm.get(payKey(m.id,Y,mois)));
@@ -1619,7 +1622,7 @@ document.addEventListener('click', e=>{
   const act = el.dataset.act;
   switch(act){
     case 'tab': ui.tab = el.dataset.tab; render(); window.scrollTo({top:0}); break;
-    case 'year': ui.annee = Math.max(2020, Math.min(2100, ui.annee + Number(el.dataset.d))); render(); break;
+    case 'year': ui.annee = Math.max(AN_DEBUT, Math.min(2100, ui.annee + Number(el.dataset.d))); render(); break;
     case 'member-new': memberModal(null); break;
     case 'member-edit': memberModal(el.dataset.id); break;
     case 'cell': cellAction(el.dataset.id, +el.dataset.mois); break;
