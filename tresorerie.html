@@ -182,7 +182,7 @@
   .verrou-logo{display:inline-flex;width:68px;height:68px;background:#fff;border-radius:18px;padding:7px;margin-bottom:14px}
   .verrou-boite h2{color:#fff;font-size:20px;margin-bottom:4px}
   .verrou-boite p{color:#C7D0E4;font-size:14px;margin-bottom:18px}
-  #verrouPin{width:190px;padding:12px;text-align:center;font-size:30px;letter-spacing:14px;border-radius:12px;border:none;
+  #verrouPin{width:230px;padding:12px;text-align:center;font-size:28px;letter-spacing:10px;border-radius:12px;border:none;
     background:rgba(255,255,255,.12);color:#fff;caret-color:var(--gold);outline:2px solid rgba(201,162,75,.5)}
   #verrouPin:focus{outline:2.5px solid var(--gold)}
   .verrou-err{color:#FFB4BC;font-size:13.5px;font-weight:600;margin-top:12px;min-height:18px}
@@ -1736,10 +1736,11 @@ const SYNC_KEY = 'asgb-tresorerie-sync';
 // Base partagée de l'association, CHIFFRÉE par le code d'accès à 4 chiffres :
 // sans le code, ni l'adresse ni la clé de la base ne sont lisibles dans la page.
 const SYNC_CHIFFRE = {
-  sel: 'cc5c54ad4b99ffdde7fdfe882794b707',
-  iv: '97ae638202855c5203c399f2',
-  donnees: '3ajnDjJfWu9kjSg7n/ZwlcJiBMNf0GsYEvetT1J7S6wQtI6nu6CSjYmLjzuqamZ9/PYdLQIYDGUNGe2EEi9T80P18O4xvI5g6Jb7txcaDfJl6+Dg8Jg7eDsm79taXX11MpnnmNGTqWRHAIDLECb2hL2JgrLYFoHhlAlJ1KiGVQMRBwwMJOg='
+  sel: 'c5c01d74f23e496f85592cd4525b01d6',
+  iv: 'c202af3bd4644946d1398807',
+  donnees: 't5mN5MSFPTwiqRGb12bsPoe8P5mRvYSS0UHppnGComwERhfTMquAYIMYIXqHBCPD68d6IQemicb1H39levF5wD6k03BPW6tTlbhVcfr6RaVgR9eOwMh9n4zNZTxtYzWMPJcuZyyEn2t2XZ0OZdlJ/sxTR1WTKn1jkwSLGBGU3HECaxiZxIU='
 };
+const VERROU_LONGUEUR = 5; // nombre de chiffres du code d'accès
 let SYNC_DEFAUT = null; // rempli après déverrouillage
 const VERROU_KEY = 'asgb-tresorerie-verrou';
 const hexOctets = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
@@ -2047,7 +2048,7 @@ async function verrouDemarrage(){
       <span class="verrou-logo"><img src="assets/logo-mark.svg" alt="" style="width:100%"></span>
       <h2>Trésorerie ASGB</h2>
       <p>Entrez le code d'accès de l'association</p>
-      <input id="verrouPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="4" aria-label="Code d'accès à 4 chiffres">
+      <input id="verrouPin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="${VERROU_LONGUEUR}" aria-label="Code d'accès">
       <p class="verrou-err" id="verrouErr"></p>
     </div>`;
   document.body.appendChild(ov);
@@ -2056,8 +2057,8 @@ async function verrouDemarrage(){
   setTimeout(()=> champ.focus(), 50);
   let essais = 0, bloqueJusqua = 0;
   champ.addEventListener('input', async ()=>{
-    champ.value = champ.value.replace(/\D/g, '').slice(0, 4);
-    if(champ.value.length !== 4) return;
+    champ.value = champ.value.replace(/\D/g, '').slice(0, VERROU_LONGUEUR);
+    if(champ.value.length !== VERROU_LONGUEUR) return;
     if(Date.now() < bloqueJusqua){
       err.textContent = 'Trop d\u2019essais — patientez ' + Math.ceil((bloqueJusqua - Date.now())/1000) + ' s.';
       champ.value = ''; return;
